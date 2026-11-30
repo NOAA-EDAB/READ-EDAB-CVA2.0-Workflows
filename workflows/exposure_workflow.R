@@ -481,7 +481,10 @@ for (x in 1:length(expRanked)) {
 ### create stock polygons for all species
 ##################################
 #similar to calculating raw exposure, this should only need to happen once as it saves the shp files
-setwd("/home/kgallagher/ClimateVulnerabilityAssessment2.0/shpfiles/species_stock_areas")
+setwd(here::here("shpfiles/species_stock_areas"))
+
+##load in CAM polygons
+stat_areas <- terra::vect(here::here('NEFSC_GIS/Statistical_Areas_2010_withNames.shp'))
 
 #get species/stocks/polygons lists
 #NEFMC list
@@ -504,24 +507,48 @@ bsb$Name <- 'Blackseabass'
 bsb$AREA <- bsb$STOCK_AREA
 bsb$ASSESSMENT_STOCK_AREA <- bsb$STOCK_ABBREV
 
+##tautog and lobsters from ASFMC 
+tautog <- read.csv("CAMS stat areas tautog.csv")
+tautog$ASSESSMENT_STOCK_AREA <- tautog$SPECIES_ESTIMATION_REGION
+tautog$Name <- 'Tautog'
+
+lob <- read.csv('LengthWtByStatArea_Lobster.csv')
+lob$AREA <- lob$Statarea
+lob$Name <- "AmericanLobster"
+lob$ASSESSMENT_STOCK_AREA <- lob$Stocks
+
+##make scallop dataframe
+scallop <- as.data.frame(stat_areas)
+scallop$Name <- "Atlanticseascallop"
+scallop$ASSESSMENT_STOCK_AREA <- NA
+scallop$AREA <- scallop$Id
+
+#set stock areas based on Michelle/Connor's definition: Connor suggests any stat areas in the 600s, mid-Atlantic, and 500s and 400s, Gulf of Maine / Georges Bank.
+scallop$ASSESSMENT_STOCK_AREA[scallop$AREA >= 600] <- "MAB"
+scallop$ASSESSMENT_STOCK_AREA[scallop$AREA >= 400 & scallop$AREA < 600] <- "GOM/GB"
+scallop <- scallop[-which(is.na(scallop$ASSESSMENT_STOCK_AREA)),]
+
 #combine all stock keys
 stock_key <- rbind(nefmc[,c('Name', "ASSESSMENT_STOCK_AREA", 'AREA')],
-                   bsb[,c('Name', "ASSESSMENT_STOCK_AREA", 'AREA')])
+                   bsb[,c('Name', "ASSESSMENT_STOCK_AREA", 'AREA')],
+                   tautog[,c('Name', "ASSESSMENT_STOCK_AREA", 'AREA')],
+                   lob[,c('Name', "ASSESSMENT_STOCK_AREA", 'AREA')],
+                   scallop[,c('Name', "ASSESSMENT_STOCK_AREA", 'AREA')])
 #remove species with UNIT stocks  or with NAs as a result of the match; both indicate that there are no subunits
 stock_key <- stock_key[-which(stock_key$ASSESSMENT_STOCK_AREA == 'UNIT' | is.na(stock_key$ASSESSMENT_STOCK_AREA)),]
 
 #merge with spp.list to subset to just species list
-stock_key <- merge(stock_key, spp.list, by = 'Name', all.x = F, all.y = T)
+stock_key <- merge(stock_key, spp.list, by = 'Name')
 
-##load in CAM polygons
-stat_areas <- terra::vect('../NEFSC_GIS/Statistical_Areas_2010_withNames.shp')
+#remove extraneous names
+stock_key <- stock_key[-which(stock_key$Name == 'Atlanticsurfclam' | stock_key$Name == 'Oceanquahog'),]
 
 #get bathymetry for plotting
-statics <- terra::rast('../SDMs/Data/staticVariables_cropped_terra_reproj.tif')
+statics <- terra::rast(here::here('SDMs/Data/staticVariables_cropped_terra_reproj.tif'))
 bathy <- statics$bathy
 
 #get coastline for plotting
-land <- terra::vect('../shpfiles/gshhg-shp-2.3.7/GSHHS_shp/i/GSHHS_i_L1.shp')
+land <- terra::vect(here::here('shpfiles/gshhg-shp-2.3.7/GSHHS_shp/i/GSHHS_i_L1.shp'))
 landNE <- terra::crop(land, bathy)
 
 make_stock_polygons(key = stock_key, species_col = 'Name', stock_col = 'ASSESSMENT_STOCK_AREA', id_col = 'AREA', polygons = stat_areas, poly_id = 'Id', plot = T, bathymetry = bathy, coastline = landNE)
