@@ -461,9 +461,20 @@ if(output == 'png'){
 
   # 2. Combine and save as one HTML file
   combined_html <- htmltools::tagList(
-    htmltools::div(style = "margin-bottom: 10px;", gt::as_raw_html(sensTable)),
-    htmltools::div(style = "margin-bottom: 10px;", gt::as_raw_html(expTable)),
-    htmltools::div(gt::as_raw_html(vTableA))
+    htmltools::tags$style(htmltools::HTML("
+    /* Remove gt's default 10px top/bottom container padding */
+    .gt_container_wrapper > div {
+      padding-top: 0px !important;
+      padding-bottom: 0px !important;
+    }
+    /* Optional: overlap touching 2px borders so they don't look double-thick */
+    .gt_container_wrapper + .gt_container_wrapper {
+      margin-top: -2px;
+    }
+  ")),
+    htmltools::div(class = "gt_container_wrapper", gt::as_raw_html(sensTable)),
+    htmltools::div(class = "gt_container_wrapper", gt::as_raw_html(expTable)),
+    htmltools::div(class = "gt_container_wrapper", gt::as_raw_html(vTableA))
   )
   
   htmltools::save_html(combined_html, file = paste0(
