@@ -516,6 +516,7 @@ lob <- read.csv('LengthWtByStatArea_Lobster.csv')
 lob$AREA <- lob$Statarea
 lob$Name <- "AmericanLobster"
 lob$ASSESSMENT_STOCK_AREA <- lob$Stocks
+lob$ASSESSMENT_STOCK_AREA <- replace(lob$ASSESSMENT_STOCK_AREA, lob$ASSESSMENT_STOCK_AREA == 'GOM/GB', 'GBGOM')
 
 ##make scallop dataframe
 scallop <- as.data.frame(stat_areas)
@@ -525,7 +526,7 @@ scallop$AREA <- scallop$Id
 
 #set stock areas based on Michelle/Connor's definition: Connor suggests any stat areas in the 600s, mid-Atlantic, and 500s and 400s, Gulf of Maine / Georges Bank.
 scallop$ASSESSMENT_STOCK_AREA[scallop$AREA >= 600] <- "MAB"
-scallop$ASSESSMENT_STOCK_AREA[scallop$AREA >= 400 & scallop$AREA < 600] <- "GOM/GB"
+scallop$ASSESSMENT_STOCK_AREA[scallop$AREA >= 400 & scallop$AREA < 600] <- "GBGOM"
 scallop <- scallop[-which(is.na(scallop$ASSESSMENT_STOCK_AREA)),]
 
 #combine all stock keys
