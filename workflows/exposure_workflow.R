@@ -526,7 +526,7 @@ scallop$AREA <- scallop$Id
 
 #set stock areas based on Michelle/Connor's definition: Connor suggests any stat areas in the 600s, mid-Atlantic, and 500s and 400s, Gulf of Maine / Georges Bank.
 scallop$ASSESSMENT_STOCK_AREA[scallop$AREA >= 600] <- "MAB"
-scallop$ASSESSMENT_STOCK_AREA[scallop$AREA >= 400 & scallop$AREA < 600] <- "GBGOM"
+scallop$ASSESSMENT_STOCK_AREA[scallop$AREA >= 400 & scallop$AREA < 600] <- "GBK"
 scallop <- scallop[-which(is.na(scallop$ASSESSMENT_STOCK_AREA)),]
 
 #combine all stock keys
