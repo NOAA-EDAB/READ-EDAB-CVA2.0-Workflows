@@ -226,13 +226,13 @@ make_sensitivity_table(
 
 #### make rasters for vulnerability calculation
 #get bathymetry for masking
-statics <- terra::rast('../SDMs/Data/staticVariables_cropped_terra_reproj.tif')
+statics <- terra::rast(here::here('SDMs/Data/staticVariables_cropped_terra_reproj.tif'))
 bathy <- statics$bathy
 
 # 1. Create your master list and a cleaned, lowercase "key"
 #load species list for loops
 spp.list <- read.csv(
-  '/home/kgallagher/ClimateVulnerabilityAssessment2.0/SDMs/spp_list.csv'
+  here::here('SDMs/spp_list.csv')
 )
 #spp.list <- spp.list[,c(1:6)]
 spp.list$Name <- gsub(' ', '', spp.list$Common.Name) #make clean names to make folders if necessary/match to folder names
@@ -261,8 +261,13 @@ stock_key <- c(
   "WGOM"   = "Western Gulf of Maine",
   "GOM" = "Gulf of Maine",
   "GBGOM" = "Gulf of Maine/Georges Bank",
+  "CCGOM" = "Gulf of Maine/Cape Cod",  
   "SNEMA"    = "Southern New England/Mid-Atlantic",
-  "CCGOM" = "Gulf of Maine/Cape Cod",
+  "MAB" = 'Mid Atlantic Bight',
+  'MARI' = 'MA/RI',
+  'LIS' = 'Long Island Sound',
+  'NJ-NYB' = 'NJ/NY',
+  'DMV' = 'DE/MA/VA',
   "NORTH" = "Northern",
   "SOUTH" = 'Southern',
   "global" = "Range"
