@@ -254,6 +254,8 @@ key_target[key_target == "monkfishgoosefish"] <- "monkfish"
 # match() finds the index, which we use to pull the perfectly capitalized string
 sensitivityDF$File_Name <- master_names[match(key_target, key_master)]
 
+sensitivityDF <- sensitivityDF[-which(sensitivityDF$Species == 'Soft clam'),]
+
 stock_key <- c(
   "EGOM"   = "Eastern Gulf of Maine",
   "GBK"    = "Georges Bank",
@@ -284,9 +286,21 @@ for(x in 1:length(unique(sensitivityDF$Species))){
                 'total_exposure_map_all_var_r20250925_i202501_r20250715_20142023.tif')
     ))
     
+    #load stocks if available
+    if (file.exists(here::here(paste0('shpfiles/species_stock_areas/', gsub(" ", '', unique(sensitivityDF$Species)[x]), '.shp')))) {
+      stocks <- terra::vect(here::here(paste0(
+        'shpfiles/species_stock_areas/',
+        gsub(" ", '', unique(sensitivityDF$Species)[x]),
+        '.shp'
+      )))
+    } else {
+      stocks <- NULL
+    }
+    
     srast <- make_sensitivity_raster(
         species = unique(sensitivityDF$Species)[x],
         sensitivity = sensitivityDF,
+        stocks = stocks,
         species_col = 'Species',
         stock_col = 'Stock',
         stock_key = stock_key,
@@ -324,8 +338,13 @@ stock_key <- c(
   "WGOM"   = "Western Gulf of Maine",
   "GOM" = "Gulf of Maine",
   "GBGOM" = "Gulf of Maine/Georges Bank",
+  "CCGOM" = "Gulf of Maine/Cape Cod",  
   "SNEMA"    = "Southern New England/Mid-Atlantic",
-  "CCGOM" = "Gulf of Maine/Cape Cod",
+  "MAB" = 'Mid Atlantic Bight',
+  'MARI' = 'MA/RI',
+  'LIS' = 'Long Island Sound',
+  'NJ-NYB' = 'NJ/NY',
+  'DMV' = 'DE/MA/VA',
   "NORTH" = "Northern",
   "SOUTH" = 'Southern',
   "global" = "Range"
