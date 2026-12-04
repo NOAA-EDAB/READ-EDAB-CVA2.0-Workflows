@@ -78,7 +78,7 @@ plot_sdm_wrapper <- function(
       file.path(
         here::here("SDMs"),
         spp,
-        'Figures',
+        "figures",
         paste0(
           'mean_SDM_monthly_',
           toupper(model),
@@ -101,6 +101,7 @@ plot_sdm_wrapper <- function(
   names(avgHSM) <- 1993:2023
 
   #plot annual maps
+  #all (pngs will not be good, pdfs will be multi page)
   plot_sdms(
     sdm = avgHSM,
     stocks = stocks,
@@ -112,9 +113,84 @@ plot_sdm_wrapper <- function(
       file.path(
         here::here("SDMs"),
         spp,
-        'Figures',
+        "figures",
         paste0(
           'mean_SDM_annual_',
+          toupper(model),
+          '_',
+          type,
+          '_',
+          release,
+          ifelse(type == 'forecast', paste0('_', init), '')
+        )
+      )
+    )
+  )
+  #by decade
+  plot_sdms(
+    sdm = avgHSM[[1:10]],
+    stocks = stocks,
+    coastline = coastline,
+    bathymetry = bathymetry,
+    panel_names = 1993:2002,
+    type = 'model',
+    fig_name = paste0(
+      file.path(
+        here::here("SDMs"),
+        spp,
+        "figures",
+        paste0(
+          'mean_SDM_annual_1993_2002_',
+          toupper(model),
+          '_',
+          type,
+          '_',
+          release,
+          ifelse(type == 'forecast', paste0('_', init), '')
+        )
+      )
+    )
+  )
+  
+  plot_sdms(
+    sdm = avgHSM[[11:20]],
+    stocks = stocks,
+    coastline = coastline,
+    bathymetry = bathymetry,
+    panel_names = 2003:2012,
+    type = 'model',
+    fig_name = paste0(
+      file.path(
+        here::here("SDMs"),
+        spp,
+        "figures",
+        paste0(
+          'mean_SDM_annual_2003_2012_',
+          toupper(model),
+          '_',
+          type,
+          '_',
+          release,
+          ifelse(type == 'forecast', paste0('_', init), '')
+        )
+      )
+    )
+  )
+  
+  plot_sdms(
+    sdm = avgHSM[[21:31]],
+    stocks = stocks,
+    coastline = coastline,
+    bathymetry = bathymetry,
+    panel_names = 2013:2023,
+    type = 'model',
+    fig_name = paste0(
+      file.path(
+        here::here("SDMs"),
+        spp,
+        "figures",
+        paste0(
+          'mean_SDM_annual_2013_2023_',
           toupper(model),
           '_',
           type,
@@ -158,7 +234,7 @@ plot_sdm_wrapper <- function(
       file.path(
         here::here("SDMs"),
         spp,
-        'Figures',
+        "figures",
         paste0(
           'mean_residuals_',
           toupper(model),
@@ -173,7 +249,7 @@ plot_sdm_wrapper <- function(
       file.path(
         here::here("SDMs"),
         spp,
-        'Figures',
+        "figures",
         paste0(
           'hist_residuals_',
           toupper(model),
@@ -257,9 +333,10 @@ plot_sdm_wrapper <- function(
   plot_variable_radars(
     variable_importance = var_imp,
     fig_name = paste0(
-      file.path(here::here('SDMs'), spp, 'Figures'),
+      file.path(here::here('SDMs'), spp, 'figures'),
       paste0(
-        '/variable_importance_all'
+        '/variable_importance_',
+        release
       )
     )
   )
