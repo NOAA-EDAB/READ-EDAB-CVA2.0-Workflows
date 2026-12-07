@@ -340,4 +340,34 @@ plot_sdm_wrapper <- function(
       )
     )
   )
+  
+  ##make effort plot 
+  #load in data
+  data <- read.csv(here::here(
+    "SDMs",
+    spp,
+    paste0(
+      'fisheries_environment_matched_',
+      type,
+      '_',
+      release,
+      paste0(bathy_suffix, suffix),
+      '.csv'
+    )
+  )
+  )
+  
+  plot_effort(data = data,
+              year_col = 'year', 
+              month_col = 'month', 
+              pa_col = 'pa', 
+              years = 1993:2023,
+              months = 1:12,
+              fig_name = paste0(
+                file.path(here::here('SDMs'), spp, 'figures'),
+                paste0(
+                  '/effort_grid_',
+                  release
+                )
+              ))
 }
