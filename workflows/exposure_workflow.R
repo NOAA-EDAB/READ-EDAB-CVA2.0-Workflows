@@ -382,11 +382,13 @@ scallop$ASSESSMENT_STOCK_AREA[scallop$AREA >= 400 & scallop$AREA < 600] <- "GBK"
 scallop <- scallop[-which(is.na(scallop$ASSESSMENT_STOCK_AREA)), ]
 
 #combine all stock keys
-stock_key <- rbind(nefmc[,c('Name', "ASSESSMENT_STOCK_AREA", 'AREA')],
-                   bsb[,c('Name', "ASSESSMENT_STOCK_AREA", 'AREA')],
-                   tautog[,c('Name', "ASSESSMENT_STOCK_AREA", 'AREA')],
-                   lob[,c('Name', "ASSESSMENT_STOCK_AREA", 'AREA')],
-                   scallop[,c('Name', "ASSESSMENT_STOCK_AREA", 'AREA')])
+stock_key <- rbind(
+  nefmc[, c('Name', "ASSESSMENT_STOCK_AREA", 'AREA')],
+  bsb[, c('Name', "ASSESSMENT_STOCK_AREA", 'AREA')],
+  tautog[, c('Name', "ASSESSMENT_STOCK_AREA", 'AREA')],
+  lob[, c('Name', "ASSESSMENT_STOCK_AREA", 'AREA')],
+  scallop[, c('Name', "ASSESSMENT_STOCK_AREA", 'AREA')]
+)
 #remove species with UNIT stocks  or with NAs as a result of the match; both indicate that there are no subunits
 stock_key <- stock_key[
   -which(
