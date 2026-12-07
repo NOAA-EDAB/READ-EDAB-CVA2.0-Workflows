@@ -405,7 +405,11 @@ stock_key <- stock_key[
 stock_key <- merge(stock_key, spp.list, by = 'Name')
 
 #remove extraneous names
-stock_key <- stock_key[-which(stock_key$Name == 'Atlanticsurfclam' | stock_key$Name == 'Oceanquahog'),]
+stock_key <- stock_key[
+  -which(
+    stock_key$Name == 'Atlanticsurfclam' | stock_key$Name == 'Oceanquahog'
+  ),
+]
 
 #get bathymetry for plotting
 statics <- terra::rast(here::here(
