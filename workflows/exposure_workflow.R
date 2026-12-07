@@ -408,7 +408,9 @@ stock_key <- merge(stock_key, spp.list, by = 'Name')
 stock_key <- stock_key[-which(stock_key$Name == 'Atlanticsurfclam' | stock_key$Name == 'Oceanquahog'),]
 
 #get bathymetry for plotting
-statics <- terra::rast(here::here('SDMs/Data/staticVariables_cropped_terra_reproj.tif'))
+statics <- terra::rast(here::here(
+  'SDMs/Data/staticVariables_cropped_terra_reproj.tif'
+))
 bathy <- statics$bathy
 
 #get coastline for plotting
