@@ -368,7 +368,11 @@ lob <- read.csv('LengthWtByStatArea_Lobster.csv')
 lob$AREA <- lob$Statarea
 lob$Name <- "AmericanLobster"
 lob$ASSESSMENT_STOCK_AREA <- lob$Stocks
-lob$ASSESSMENT_STOCK_AREA <- replace(lob$ASSESSMENT_STOCK_AREA, lob$ASSESSMENT_STOCK_AREA == 'GOM/GB', 'GBGOM')
+lob$ASSESSMENT_STOCK_AREA <- replace(
+  lob$ASSESSMENT_STOCK_AREA,
+  lob$ASSESSMENT_STOCK_AREA == 'GOM/GB',
+  'GBGOM'
+)
 
 ##make scallop dataframe
 scallop <- as.data.frame(stat_areas)
