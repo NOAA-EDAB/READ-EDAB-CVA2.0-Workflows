@@ -359,7 +359,7 @@ bsb$Name <- 'Blackseabass'
 bsb$AREA <- bsb$STOCK_AREA
 bsb$ASSESSMENT_STOCK_AREA <- bsb$STOCK_ABBREV
 
-##tautog and lobsters from ASFMC 
+##tautog and lobsters from ASFMC
 tautog <- read.csv("CAMS stat areas tautog.csv")
 tautog$ASSESSMENT_STOCK_AREA <- tautog$SPECIES_ESTIMATION_REGION
 tautog$Name <- 'Tautog'
