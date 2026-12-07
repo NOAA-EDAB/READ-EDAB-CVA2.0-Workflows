@@ -905,262 +905,6 @@ make_evaluation_csv(
 
 ##############################
 
-##########################################
-##### PREDICT MODELS TO FORECAST  ########
-##########################################
-
-statics <- terra::rast('./Data/staticVariables_masked_norm_terra.tif')
-bathy <- terra::wrap(statics$bathy)
-
-#first, pull forecast data
-###decadal forecast
-forecast.list <- data.frame(
-  Long.Name = c(
-    'Sea Water Potential Temperature at Sea Floor',
-    'Bottom Oxygen',
-    'Sea Water Salinity at Sea Floor',
-    'Bottom Aragonite Solubility',
-    'Sea Surface Temperature',
-    'Sea Surface Salinity',
-    'Surface pH',
-    'Mixed layer depth (delta rho = 0.03)',
-    'Diazotroph new (NO3-based) prim. prod. integral in upper 100m',
-    'Small phyto. new (NO3-based) prim. prod. integral in upper 100m',
-    'Medium phyto. new (NO3-based) prim. prod. integral in upper 100m',
-    'Large phyto. new (NO3-based) prim. prod. integral in upper 100m',
-    'Small zooplankton nitrogen biomass in upper 100m',
-    'Medium zooplankton nitrogen biomass in upper 100m',
-    'Large zooplankton nitrogen biomass in upper 100m',
-    'Water column net primary production vertical integral',
-    'Downward Flux of Particulate Organic Carbon'
-  ),
-  Short.Name = c(
-    'bottomT',
-    'bottomO2',
-    'bottomS',
-    'bottomArg',
-    'surfaceT',
-    'surfaceS',
-    'surfacepH',
-    'MLD',
-    'diazPP',
-    'smallPP',
-    'mediumPP',
-    'largePP',
-    'smallZoo',
-    'mediumZoo',
-    'largeZoo',
-    'intNPP',
-    'POC'
-  )
-)
-
-#parallel version
-plan(multisession, workers = 8)
-mom6_results <- future_map(
-  1:nrow(forecast.list),
-  ~ get_model_data_wrapper(
-    var_name = forecast.list$Long.Name[.x],
-    short_name = forecast.list$Short.Name[.x],
-    json_url = "https://psl.noaa.gov/cefi_portal/data_index/cefi_data_indexing.Projects.CEFI.regional_mom6.cefi_portal.northwest_atlantic.full_domain.decadal_forecast.json",
-    release = 'r20250925',
-    init = 'i202501',
-    spatial_temporal = FALSE,
-    source = "forecast",
-    mask_bathy = T,
-    bathy = bathy,
-    bathy_range = c(-1000, 0),
-    force_overwrite = T
-  ),
-  .progress = T
-)
-plan(sequential)
-
-#because the forecasts have a lot more data to pull from the servers (300+ timestamps for 10 ensemble members), the servers can get angry and the pulls can fail, especially when you are making a lot of requests at the same time. Since the forecasts aren't necessary until calculating exposure and predicting future habitat change, the forecast pulls can happen over a longer period (aka overnight if you're in between steps, etc), so below is the option to run the code in sequence if you want to do that
-
-#for(x in c(9, 15)){
-#print(Sys.time())
-#get_model_data_wrapper(
-#   var_name = forecast.list$Long.Name[x],
-#  short_name = forecast.list$Short.Name[x],
-# json_url = "https://psl.noaa.gov/cefi_portal/data_index/cefi_data_indexing.Projects.CEFI.regional_mom6.cefi_portal.northwest_atlantic.full_domain.decadal_forecast.json",
-#release = 'r20250925',
-#    init = 'i202501',
-#   spatial_temporal = FALSE,
-#  source = "forecast",
-# mask_bathy = T,
-#bathy = bathy,
-#    bathy_range = c(-1000, 0),
-#   force_overwrite = T
-#)
-#  print(x)
-# print(Sys.time())
-#}
-
-#second, normalize forecast data to HINDCAST MEAN/SD
-norm_forecast <- vector(
-  mode = 'list',
-  length = length(forecast.list$Short.Name)
-)
-for (x in 1:length(forecast.list$Short.Name)) {
-  raw <- terra::rast(
-    './Data/MOM6/raw_MOM6_',
-    forecast.list$Short.Name[x],
-    '_forecast_r20250925_i202501_global.tif'
-  )
-  hind_avg <- load(
-    './Data/MOM6/avg_',
-    forecast.list$Short.Name[x],
-    '_hindcast_r20250715_masked_global.rds'
-  )
-  hind_sd <- load(
-    './Data/MOM6/sd_',
-    forecast.list$Short.Name[x],
-    '_hindcast_r20250715_masked_global.rds'
-  )
-
-  norm <- normalize_model_data(
-    raw = raw,
-    avg = hind_avg,
-    sd = hind_sd,
-    spatial_temporal = F
-  )
-  terra::writeRaster(
-    norm,
-    filename = paste0(
-      './Data/MOM6/norm_',
-      forecast.list$Short.Name[x],
-      '_forecast_r20250925_i202501_hindcast_r20250715_global.tif'
-    )
-  )
-  #add to big list to pass to predictions
-  norm_forecast[[x]] <- norm
-}
-
-names(norm_forecast) <- forecast.list$Short.Name
-
-#third, predict models
-statics <- terra::rast('./Data/staticVariables_masked_norm_terra.tif')
-#reproject statics to forecast grid because somehow they are always different
-statics <- resample(statics, norm_forecast[[1]], method = "bilinear") #using raw data from pull_mom6_hindcast
-statics <- terra::wrap(statics)
-
-mods <- c("BRT", "GAM", "MAXENT", "SDMTMB")
-
-# 1. Load parallel packages
-library(foreach)
-library(doParallel)
-library(terra)
-
-# 2. Set up the parallel cluster
-num_cores <- 6
-cl <- parallel::makeCluster(num_cores)
-doParallel::registerDoParallel(cl)
-
-# 3. CRITICAL: Wrap any SpatRaster objects in the global environment
-
-# New: Apply wrap to each raster in the list
-norm_forecast_wrapped <- lapply(norm_forecast, terra::wrap)
-# Assuming static_variables is already wrapped based on your original code:
-# static_variables_wrapped <- static_variables
-
-# 4. Execute the parallel loop
-foreach(
-  s = 1:nrow(spp.list),
-  .packages = c("terra"),
-  .export = c(
-    "make_sdm_predictions",
-    'prep_time_step_df',
-    'prep_time_step_stack'
-  ),
-  .errorhandling = "pass"
-) %dopar%
-  {
-    # a. Unwrap the spatial data inside the worker environment
-
-    # New: Apply unwrap to each wrapped object in the list
-    norm_forecast_worker <- lapply(norm_forecast_wrapped, terra::unwrap)
-    static_vars_worker <- terra::unwrap(statics)
-
-    # b. Load in training data for the species
-    dfT <- read.csv(file.path(
-      here::here("SDMs"),
-      spp.list$Name[s],
-      'training_1993_2019_rmcorr_hindcast_r20250715_masked_global.csv'
-    ))
-    preds <- vector(mode = 'list', length = length(mods))
-
-    # c. Predict component models
-    for (m in 1:length(mods)) {
-      # FIX: Use readRDS() for .rds files, not load()
-      mod_path <- file.path(
-        here::here("SDMs"),
-        spp.list$Name[s],
-        'model_output',
-        'models',
-        paste0(mods[m], '.rds')
-      )
-      load(mod_path) #mod
-
-      p <- make_sdm_predictions(
-        mod = mod,
-        model = tolower(mods[m]),
-        rasts = norm_forecast_worker,
-        static_variables = static_vars_worker,
-        se = dfT,
-        pa_col = 'pa',
-        month_col = 'month',
-        year_col = 'year',
-        xy_col = c("grid.lon", "grid.lat")
-      )
-
-      # Save prediction
-      out_path <- file.path(
-        here::here("SDMs"),
-        spp.list$Name[s],
-        'output_rasters',
-        paste0(mods[m], '_forecast_r20250925_i202501.tif')
-      )
-      terra::writeRaster(p, file = out_path, overwrite = TRUE)
-
-      # Add to list for ensemble
-      preds[[m]] <- p
-    } #end m
-
-    # d. Now predict ensemble
-    # FIX: Assigning weights via load() returns a character string. Use readRDS() instead.
-    weights_path <- file.path(
-      here::here("SDMs"),
-      spp.list$Name[s],
-      'model_output',
-      'ensemble_weights.rds'
-    )
-    load(weights_path) #weights
-
-    ens <- make_sdm_predictions(
-      model = 'ensemble',
-      rasts = preds,
-      weights = weights
-    )
-
-    # Save ensemble
-    ens_path <- file.path(
-      here::here("SDMs"),
-      spp.list$Name[s],
-      'output_rasters',
-      'ENSEMBLE_forecast_r20250925_i202501.tif'
-    )
-    terra::writeRaster(ens, file = ens_path, overwrite = TRUE)
-
-    # Return NULL to prevent foreach from saving massive raster lists into RAM
-    return(NULL)
-  }
-
-# 5. Stop the cluster when finished
-parallel::stopCluster(cl)
-
-##########################################
-
 ##############################
 ##### PLOT MODEL RESULTS  ####
 ##############################
@@ -1462,14 +1206,27 @@ make_sdm_reports(
 
 
 ##############################
+
+############################################
 ##### CALCULATE/PLOT MODEL CONFIDENCE ######
-##############################
+############################################
 ##preliminary
 ###all submitted csvs should be added to the SDMs/ConfidenceScores/Preliminary folder
 ### make sure to grab only the third tab in the csv - the other two are just instructions; the third one is the only one with data
 
 #create combined data.frame
-flist <- dir('./ConfidenceScores/Preliminary/submitted_csvs', pattern = '.csv')
+flist <- dir(
+  './ConfidenceScores/Preliminary/submitted_csvs',
+  pattern = 'NECVA2.0_Model_Confidence',
+  full.names = T
+)
+
+template <- read.csv(
+  './ConfidenceScores/Preliminary/submitted_csvs/TEMPLATE.csv',
+  skip = 2
+)
+template <- template[, 1:3]
+
 modConf <- NULL
 for (x in 1:length(flist)) {
   #load in data frame & clean
@@ -1478,14 +1235,23 @@ for (x in 1:length(flist)) {
   #add scorer column in case you want that information
   fname <- gsub('.csv', '', flist[x])
   f$Scorer <- paste(
-    str_split(fname, "_")[[1]][4],
-    str_split(fname, "_")[[1]][5],
+    strsplit(fname, "_")[[1]][4],
+    strsplit(fname, "_")[[1]][5],
     sep = '.'
   )
 
+  ft <- merge(template, f, by = 'Species', all.x = T)
+
   #append to data.frame
-  modConf <- rbind(modConf, f)
+  modConf <- rbind(modConf, ft)
+  print(x)
 }
+#clean up
+modConf <- modConf[, c('Species', 'Score.y', 'Scorer')]
+colnames(modConf)[2] <- "Score"
+modConf$Score <- replace(modConf$Score, modConf$Score == 'no model', NA)
+modConf$Score <- as.numeric(modConf$Score)
+
 write.csv(
   modConf,
   file = './ConfidenceScores/Preliminary/raw_combined_scores.csv'
@@ -1493,14 +1259,16 @@ write.csv(
 
 #run model.confidence - similar to sensitivity score workflows with lapply
 species.data.list <- split(modConf, modConf$Species)
-species.conf <- lapply(species.data.list, model.confidence)
+species.conf <- lapply(species.data.list, calculate_model_confidence)
 speciesMC <- do.call(rbind, species.conf)
 speciesMC$Species <- rownames(speciesMC)
 write.csv(speciesMC, file = './ConfidenceScores/Preliminary/mean_sd_scores.csv')
 
+#speciesMC <- speciesMC[-which(is.nan(speciesMC$meanConfidence)),]
+
 #make histograms
 pdf(
-  file = './ConfidenceScores/Preliminary/preliminary_histograms.pdf',
+  file = './ConfidenceScores/Preliminary/preliminary_histograms2.pdf',
   height = 11,
   width = 8
 )
@@ -1516,12 +1284,166 @@ for (x in 1:nrow(speciesMC)) {
 
   #plot histogram
   hist(
-    spDF$Scores,
+    spDF$Score,
     xlim = c(0, 3),
     breaks = seq(0, 3, by = 1),
     ylim = c(0, 5),
     xlab = '', #make sure breaks and limits are consistent
-    main = paste0(sp, '\nMean: ', m, " | SD: ", s)
+    main = paste0(sp, '\nMean: ', round(m, 2), " | SD: ", round(s, 2))
   ) #add species, and summary stats to main
 }
 dev.off()
+
+#individual pngs
+
+for (x in 1:nrow(speciesMC)) {
+  #pull data from mean/sd scores data.frame
+  m <- speciesMC[x, 'meanConfidence']
+  s <- speciesMC[x, 'sdConfidence']
+  sp <- speciesMC[x, 'Species']
+
+  sp <- gsub('/', '', sp)
+
+  #use species.data.list to subset since that's already done and the list is in the same order as the summary stats spreadsheet
+  spDF <- species.data.list[[x]]
+
+  png(
+    file = paste0('./ConfidenceScores/Preliminary/histograms/', sp, '.png'),
+    height = 6,
+    width = 6,
+    units = 'in',
+    res = 300
+  )
+  #plot histogram
+  hist(
+    spDF$Score,
+    xlim = c(0, 3),
+    breaks = seq(0, 3, by = 1),
+    ylim = c(0, 5),
+    xlab = '', #make sure breaks and limits are consistent
+    main = paste0(sp, '\nMean: ', round(m, 2), " | SD: ", round(s, 2))
+  ) #add species, and summary stats to main
+  dev.off()
+}
+
+
+##FINAL
+###all submitted csvs should be added to the SDMs/ConfidenceScores/Final folder
+### make sure to grab only the third tab in the csv - the other two are just instructions; the third one is the only one with data
+
+#create combined data.frame
+flist <- dir(
+  './ConfidenceScores/Final/submitted_csvs',
+  pattern = 'NECVA2.0_Model_Confidence',
+  full.names = T
+)
+
+template <- read.csv(
+  './ConfidenceScores/Final/submitted_csvs/TEMPLATE.csv',
+  skip = 2
+)
+template <- template[, 1:3]
+
+modConf <- NULL
+for (x in 1:length(flist)) {
+  #load in data frame & clean
+  f <- read.csv(flist[x], skip = 2) #remove header when loading in
+  f <- f[, 1:3] #remove key in later columns
+  #add scorer column in case you want that information
+  fname <- gsub('.csv', '', flist[x])
+  f$Scorer <- paste(
+    strsplit(fname, "_")[[1]][4],
+    strsplit(fname, "_")[[1]][5],
+    sep = '.'
+  )
+
+  ft <- merge(template, f, by = 'Species', all.x = T)
+
+  #append to data.frame
+  modConf <- rbind(modConf, ft)
+  print(x)
+}
+#clean up
+modConf <- modConf[, c('Species', 'Score.y', 'Scorer')]
+colnames(modConf)[2] <- "Score"
+modConf$Score <- replace(modConf$Score, modConf$Score == 'no model', NA)
+modConf$Score <- as.numeric(modConf$Score)
+
+write.csv(
+  modConf,
+  file = './ConfidenceScores/Final/raw_combined_scores.csv'
+) #save for prosperity (the above should be quick but just in case)
+
+#check for missing scores - all should be 5 if everyone participated (they didn't)
+table(modConf$Species[-which(is.na(modConf$Score))])
+
+#run model.confidence - similar to sensitivity score workflows with lapply
+species.data.list <- split(modConf, modConf$Species)
+species.conf <- lapply(species.data.list, calculate_model_confidence)
+speciesMC <- do.call(rbind, species.conf)
+speciesMC$Species <- rownames(speciesMC)
+write.csv(speciesMC, file = './ConfidenceScores/Final/mean_sd_scores.csv')
+
+#speciesMC <- speciesMC[-which(is.nan(speciesMC$meanConfidence)),]
+
+#make histograms
+pdf(
+  file = './ConfidenceScores/Final/preliminary_histograms2.pdf',
+  height = 11,
+  width = 8
+)
+par(mfrow = c(3, 2))
+for (x in 1:nrow(speciesMC)) {
+  #pull data from mean/sd scores data.frame
+  m <- speciesMC[x, 'meanConfidence']
+  s <- speciesMC[x, 'sdConfidence']
+  sp <- speciesMC[x, 'Species']
+
+  #use species.data.list to subset since that's already done and the list is in the same order as the summary stats spreadsheet
+  spDF <- species.data.list[[x]]
+
+  #plot histogram
+  hist(
+    spDF$Score,
+    xlim = c(0, 3),
+    breaks = seq(0, 3, by = 0.5),
+    ylim = c(0, 5),
+    xlab = '', #make sure breaks and limits are consistent
+    main = paste0(sp, '\nMean: ', round(m, 2), " | SD: ", round(s, 2))
+  ) #add species, and summary stats to main
+}
+dev.off()
+
+#individual pngs
+
+for (x in 1:nrow(speciesMC)) {
+  #pull data from mean/sd scores data.frame
+  m <- speciesMC[x, 'meanConfidence']
+  s <- speciesMC[x, 'sdConfidence']
+  sp <- speciesMC[x, 'Species']
+
+  sp <- gsub('/', '', sp)
+
+  #use species.data.list to subset since that's already done and the list is in the same order as the summary stats spreadsheet
+  spDF <- species.data.list[[x]]
+
+  png(
+    file = paste0('./ConfidenceScores/Final/histograms/', sp, '.png'),
+    height = 6,
+    width = 6,
+    units = 'in',
+    res = 300
+  )
+  #plot histogram
+  hist(
+    spDF$Score,
+    xlim = c(0, 3),
+    breaks = seq(0, 3, by = 0.5),
+    ylim = c(0, 5),
+    xlab = '', #make sure breaks and limits are consistent
+    main = paste0(sp, '\nMean: ', round(m, 2), " | SD: ", round(s, 2))
+  ) #add species, and summary stats to main
+  dev.off()
+}
+
+############################################

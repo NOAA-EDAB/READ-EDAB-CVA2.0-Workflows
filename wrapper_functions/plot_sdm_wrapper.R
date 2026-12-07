@@ -78,7 +78,7 @@ plot_sdm_wrapper <- function(
       file.path(
         here::here("SDMs"),
         spp,
-        "figures",
+        'figures',
         paste0(
           'mean_SDM_monthly_',
           toupper(model),
@@ -113,7 +113,7 @@ plot_sdm_wrapper <- function(
       file.path(
         here::here("SDMs"),
         spp,
-        "figures",
+        'figures',
         paste0(
           'mean_SDM_annual_',
           toupper(model),
@@ -234,7 +234,7 @@ plot_sdm_wrapper <- function(
       file.path(
         here::here("SDMs"),
         spp,
-        "figures",
+        'figures',
         paste0(
           'mean_residuals_',
           toupper(model),
@@ -249,7 +249,7 @@ plot_sdm_wrapper <- function(
       file.path(
         here::here("SDMs"),
         spp,
-        "figures",
+        'figures',
         paste0(
           'hist_residuals_',
           toupper(model),
