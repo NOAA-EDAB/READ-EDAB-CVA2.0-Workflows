@@ -306,18 +306,13 @@ stock_key <- c(
   "WGOM" = "Western Gulf of Maine",
   "GOM" = "Gulf of Maine",
   "GBGOM" = "Gulf of Maine/Georges Bank",
-<<<<<<< HEAD
-  "SNEMA" = "Southern New England/Mid-Atlantic",
   "CCGOM" = "Gulf of Maine/Cape Cod",
-=======
-  "CCGOM" = "Gulf of Maine/Cape Cod",  
   "SNEMA"    = "Southern New England/Mid-Atlantic",
   "MAB" = 'Mid Atlantic Bight',
   'MARI' = 'MA/RI',
   'LIS' = 'Long Island Sound',
   'NJ-NYB' = 'NJ/NY',
   'DMV' = 'DE/MA/VA',
->>>>>>> ab8be44f5279c5df96308402f0bb51ca9b428f2f
   "NORTH" = "Northern",
   "SOUTH" = 'Southern',
   "global" = "Range"
@@ -331,40 +326,11 @@ for (x in 1:length(unique(sensitivityDF$Species))) {
   if (!is.na(fname)) {
     #load a exposure raster to use as a template
     template <- terra::rast(paste0(
-<<<<<<< HEAD
       file.path(
         here::here('Exposure'),
         fname,
         'Data',
         'total_exposure_map_all_var_r20250925_i202501_r20250715_20142023.tif'
-=======
-      file.path(here::here('Exposure'), fname, 'Data',
-                'total_exposure_map_all_var_r20250925_i202501_r20250715_20142023.tif')
-    ))
-    
-    #load stocks if available
-    if (file.exists(here::here(paste0('shpfiles/species_stock_areas/', gsub(" ", '', unique(sensitivityDF$Species)[x]), '.shp')))) {
-      stocks <- terra::vect(here::here(paste0(
-        'shpfiles/species_stock_areas/',
-        gsub(" ", '', unique(sensitivityDF$Species)[x]),
-        '.shp'
-      )))
-    } else {
-      stocks <- NULL
-    }
-    
-    srast <- make_sensitivity_raster(
-        species = unique(sensitivityDF$Species)[x],
-        sensitivity = sensitivityDF,
-        stocks = stocks,
-        species_col = 'Species',
-        stock_col = 'Stock',
-        stock_key = stock_key,
-        total_sens_col = 'Total.Sensitivity',
-        bathymetry = bathy,
-        bathymetry_range = c(-1000, 0),
-        r_template = template
->>>>>>> ab8be44f5279c5df96308402f0bb51ca9b428f2f
       )
     ))
 
@@ -426,18 +392,13 @@ stock_key <- c(
   "WGOM" = "Western Gulf of Maine",
   "GOM" = "Gulf of Maine",
   "GBGOM" = "Gulf of Maine/Georges Bank",
-<<<<<<< HEAD
-  "SNEMA" = "Southern New England/Mid-Atlantic",
   "CCGOM" = "Gulf of Maine/Cape Cod",
-=======
-  "CCGOM" = "Gulf of Maine/Cape Cod",  
   "SNEMA"    = "Southern New England/Mid-Atlantic",
   "MAB" = 'Mid Atlantic Bight',
   'MARI' = 'MA/RI',
   'LIS' = 'Long Island Sound',
   'NJ-NYB' = 'NJ/NY',
   'DMV' = 'DE/MA/VA',
->>>>>>> ab8be44f5279c5df96308402f0bb51ca9b428f2f
   "NORTH" = "Northern",
   "SOUTH" = 'Southern',
   "global" = "Range"
