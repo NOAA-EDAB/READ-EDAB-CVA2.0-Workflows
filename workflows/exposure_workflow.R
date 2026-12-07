@@ -418,7 +418,9 @@ statics <- terra::rast(here::here(
 bathy <- statics$bathy
 
 #get coastline for plotting
-land <- terra::vect(here::here('shpfiles/gshhg-shp-2.3.7/GSHHS_shp/i/GSHHS_i_L1.shp'))
+land <- terra::vect(here::here(
+  'shpfiles/gshhg-shp-2.3.7/GSHHS_shp/i/GSHHS_i_L1.shp'
+))
 landNE <- terra::crop(land, bathy)
 
 make_stock_polygons(
