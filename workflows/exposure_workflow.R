@@ -306,7 +306,9 @@ for (x in var.names) {
 setwd(here::here("shpfiles/species_stock_areas"))
 
 ##load in CAM polygons
-stat_areas <- terra::vect(here::here('NEFSC_GIS/Statistical_Areas_2010_withNames.shp'))
+stat_areas <- terra::vect(here::here(
+  'NEFSC_GIS/Statistical_Areas_2010_withNames.shp'
+))
 
 #get species/stocks/polygons lists
 #NEFMC list
