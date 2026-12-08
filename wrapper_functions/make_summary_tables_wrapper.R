@@ -15,20 +15,20 @@
 #' @return Nothing is returned. Datasets are saved in species-specific folders
 
 build_summary_tables_wrapper <- function(
-    spp,
-    forecast_release,
-    forecast_init,
-    hindcast_release,
-    hindcast_yr_range,
-    variable_df,
-    sensitivity_dfs,
-    species_col,
-    stock_col,
-    total_sens_col,
-    certainty_col,
-    stock_key,
-    stock_order,
-    output = 'png'
+  spp,
+  forecast_release,
+  forecast_init,
+  hindcast_release,
+  hindcast_yr_range,
+  variable_df,
+  sensitivity_dfs,
+  species_col,
+  stock_col,
+  total_sens_col,
+  certainty_col,
+  stock_key,
+  stock_order,
+  output = 'png'
 ) {
   #load stocks if available
   if (file.exists(paste0('../shpfiles/species_stock_areas/', spp, '.shp'))) {
@@ -50,26 +50,32 @@ build_summary_tables_wrapper <- function(
   ]
 
   #quick filter to check for NAs
-  spRaw <- spRaw[!is.na(spRaw[, species_col]),]
-  spSens <- spSens[!is.na(spSens[, species_col]),]
-  spDQ <- spDQ[!is.na(spDQ[, species_col]),]
+  spRaw <- spRaw[!is.na(spRaw[, species_col]), ]
+  spSens <- spSens[!is.na(spSens[, species_col]), ]
+  spDQ <- spDQ[!is.na(spDQ[, species_col]), ]
 
-  sensTable <- make_summary_table(species = spp,
+  sensTable <- make_summary_table(
+    species = spp,
     metric = 'sensitivity',
-                                 mean_metric = spSens,
-                                 certainty_metric = spDQ,
-                                 raw_data = spRaw,
-                                 raw_names = names(spSens)[4:15],
-                                 clean_names = unique(spRaw$Attribute.Name),
-                                 var_imp = NULL,
-                                 stocks = stocks,
-                                 stock_key = stock_key,
-                                 stock_order = stock_order,
-                                 stock_col = stock_col,
-                                 total_sens_col = total_sens_col,
-                                 certainty_col = certainty_col,
+    mean_metric = spSens,
+    certainty_metric = spDQ,
+    raw_data = spRaw,
+    raw_names = names(spSens)[4:15],
+    clean_names = unique(spRaw$Attribute.Name),
+    var_imp = NULL,
+    stocks = stocks,
+    stock_key = stock_key,
+    stock_order = stock_order,
+    stock_col = stock_col,
+    total_sens_col = total_sens_col,
+    certainty_col = certainty_col,
     save = ifelse(output == 'png', T, F),
-    table_dir = ifelse(output == 'png', paste0(here::here('Sensitivity/Final/Summary_Tables')), NULL))
+    table_dir = ifelse(
+      output == 'png',
+      paste0(here::here('Sensitivity/Final/Summary_Tables')),
+      NULL
+    )
+  )
 
   ### Exposure ###
   #load variable weights
@@ -168,45 +174,60 @@ build_summary_tables_wrapper <- function(
   ))
 
   #make exposure table with all variables
-  expTable <- make_summary_table(species = spp,
-                                 metric = 'exposure',
-                                 mean_metric = rastMeans,
-                               certainty_metric = rastSD,
-                               raw_data = rastStackAll,
-                               raw_names = names(rastStackAll),
-                               clean_names = c(variable_df$Long.Name[variable_df$Short.Name %in% names(rastStackAll)],
-                                               "Total Exposure"),
-                               var_imp = NULL,
-                               stocks = stocks,
-                               stock_key = stock_key,
-                               stock_order = stock_order,
-                               stock_col = stock_col,
-                               total_sens_col = NA,
-                               certainty_col = NA,
-                               imp_threshold = 0.1,
-                               save = ifelse(output == 'png', T, F),
-                               table_dir = ifelse(output == 'png', paste0(here::here('Exposure'), '/', spp, '/Figures'), NULL)
-                               )
+  expTable <- make_summary_table(
+    species = spp,
+    metric = 'exposure',
+    mean_metric = rastMeans,
+    certainty_metric = rastSD,
+    raw_data = rastStackAll,
+    raw_names = names(rastStackAll),
+    clean_names = c(
+      variable_df$Long.Name[variable_df$Short.Name %in% names(rastStackAll)],
+      "Total Exposure"
+    ),
+    var_imp = NULL,
+    stocks = stocks,
+    stock_key = stock_key,
+    stock_order = stock_order,
+    stock_col = stock_col,
+    total_sens_col = NA,
+    certainty_col = NA,
+    imp_threshold = 0.1,
+    save = ifelse(output == 'png', T, F),
+    table_dir = ifelse(
+      output == 'png',
+      paste0(here::here('Exposure'), '/', spp, '/Figures'),
+      NULL
+    )
+  )
 
   #make it with only important variables
-  expTableImp <- make_summary_table(species = spp,
-                                 metric = 'exposure',
-                                 mean_metric = rastMeans,
-                                 certainty_metric = rastSD,
-                                 raw_data = rastStackImp,
-                                 raw_names = names(rastStackImp),
-                                 clean_names = c(variable_df$Long.Name[variable_df$Short.Name %in% names(rastStackImp)],
-                                                 "Total Exposure"),
-                                 var_imp = ens_imp,
-                                 stocks = stocks,
-                                 stock_key = stock_key,
-                                 stock_order = stock_order,
-                                 stock_col = stock_col,
-                                 total_sens_col = NA,
-                                 certainty_col = NA,
-                                 imp_threshold = 0.1,
-                                 save = ifelse(output == 'png', T, F),
-                                 table_dir = ifelse(output == 'png', paste0(here::here('Exposure'), '/', spp, '/Figures'), NULL))
+  expTableImp <- make_summary_table(
+    species = spp,
+    metric = 'exposure',
+    mean_metric = rastMeans,
+    certainty_metric = rastSD,
+    raw_data = rastStackImp,
+    raw_names = names(rastStackImp),
+    clean_names = c(
+      variable_df$Long.Name[variable_df$Short.Name %in% names(rastStackImp)],
+      "Total Exposure"
+    ),
+    var_imp = ens_imp,
+    stocks = stocks,
+    stock_key = stock_key,
+    stock_order = stock_order,
+    stock_col = stock_col,
+    total_sens_col = NA,
+    certainty_col = NA,
+    imp_threshold = 0.1,
+    save = ifelse(output == 'png', T, F),
+    table_dir = ifelse(
+      output == 'png',
+      paste0(here::here('Exposure'), '/', spp, '/Figures'),
+      NULL
+    )
+  )
 
   ### Vulnerability ###
   ##load means and standard deviations
@@ -260,207 +281,234 @@ build_summary_tables_wrapper <- function(
     )
   ))
 
-vTableA <- make_summary_table(species = spp,
-                             metric = 'vulnerability',
-                             mean_metric = if (is.null(stocks)) vulnMeans["all_variables"] else as.data.frame(vulnMeans)[, c(1, 3), drop = FALSE],
-                   certainty_metric = if (is.null(stocks)) vulnSD["all_variables"] else as.data.frame(vulnSD)[, c(1, 3), drop = FALSE],
-                   raw_data = vulnRasts$all_variables,
-                   raw_names = names(vulnRasts)[1],
-                   clean_names = c("Total Vulnerability"),
-                   stocks = stocks,
-                   stock_key = stock_key,
-                   stock_order = ns_stocks,
-                   stock_col = stock_col,
-                   total_sens_col = NA,
-                   certainty_col = NA,
-                   var_imp = NULL,
-                   save = ifelse(output == 'png', T, F),
-                   table_dir = ifelse(output == 'png', paste0(here::here('Vulnerability'), '/', spp, '/Figures'), NULL))
-
-vTableI <- make_summary_table(species = spp,
-                              metric = 'vulnerability',
-                              mean_metric = if (is.null(stocks)) vulnMeans["important_variables"] else as.data.frame(vulnMeans)[, c(2, 3), drop = FALSE],
-                              certainty_metric = if (is.null(stocks)) vulnSD["important_variables"] else as.data.frame(vulnSD)[, c(2, 3), drop = FALSE],
-                              raw_data = vulnRasts$important_variables,
-                              raw_names = names(vulnRasts)[2],
-                              clean_names = c("Total Vulnerability"),
-                              stocks = stocks,
-                              stock_key = stock_key,
-                              stock_order = ns_stocks,
-                              stock_col = stock_col,
-                              total_sens_col = NA,
-                              certainty_col = NA,
-                              var_imp = ens_imp,
-                              save = ifelse(output == 'png', T, F),
-                              table_dir = ifelse(output == 'png', paste0(here::here('Vulnerability'), '/', spp, '/Figures'), NULL))
-
-### combine the images
-
-if(output == 'png'){
-  # 1. Read the saved images
-  img_exp <- magick::image_read(paste0(
-    here::here('Exposure'),
-    '/',
-    spp,
-    '/Figures/exposure_table_allvar_',
-    spp,
-    '.png'
-  ))
-
-  img_sens <- magick::image_read(paste0(
-    here::here('Sensitivity/Final/Summary_Tables'),
-    '/sensitivity_table_',
-    spp,
-    '.png'
-  ))
-
-  img_vuln <- magick::image_read(paste0(
-    here::here('Vulnerability'),
-    '/',
-    spp,
-    '/Figures/vulnerability_table_allvar_',
-    spp,
-    '.png'
-  ))
-
-  # 2. Trim the baked-in white margins off all sides
-  img_exp <- magick::image_trim(img_exp)
-  img_sens <- magick::image_trim(img_sens)
-  img_vuln <- magick::image_trim(img_vuln)
-
-  # 3. Stack them vertically (stack = TRUE) & save
-  stacked_img <- magick::image_append(
-    c(img_sens, img_exp, img_vuln),
-    stack = TRUE
+  vTableA <- make_summary_table(
+    species = spp,
+    metric = 'vulnerability',
+    mean_metric = if (is.null(stocks)) {
+      vulnMeans["all_variables"]
+    } else {
+      as.data.frame(vulnMeans)[, c(1, 3), drop = FALSE]
+    },
+    certainty_metric = if (is.null(stocks)) {
+      vulnSD["all_variables"]
+    } else {
+      as.data.frame(vulnSD)[, c(1, 3), drop = FALSE]
+    },
+    raw_data = vulnRasts$all_variables,
+    raw_names = names(vulnRasts)[1],
+    clean_names = c("Total Vulnerability"),
+    stocks = stocks,
+    stock_key = stock_key,
+    stock_order = ns_stocks,
+    stock_col = stock_col,
+    total_sens_col = NA,
+    certainty_col = NA,
+    var_imp = NULL,
+    save = ifelse(output == 'png', T, F),
+    table_dir = ifelse(
+      output == 'png',
+      paste0(here::here('Vulnerability'), '/', spp, '/Figures'),
+      NULL
+    )
   )
-  magick::image_write(
-    stacked_img,
-    paste0(
-      here::here('Vulnerability'),
+
+  vTableI <- make_summary_table(
+    species = spp,
+    metric = 'vulnerability',
+    mean_metric = if (is.null(stocks)) {
+      vulnMeans["important_variables"]
+    } else {
+      as.data.frame(vulnMeans)[, c(2, 3), drop = FALSE]
+    },
+    certainty_metric = if (is.null(stocks)) {
+      vulnSD["important_variables"]
+    } else {
+      as.data.frame(vulnSD)[, c(2, 3), drop = FALSE]
+    },
+    raw_data = vulnRasts$important_variables,
+    raw_names = names(vulnRasts)[2],
+    clean_names = c("Total Vulnerability"),
+    stocks = stocks,
+    stock_key = stock_key,
+    stock_order = ns_stocks,
+    stock_col = stock_col,
+    total_sens_col = NA,
+    certainty_col = NA,
+    var_imp = ens_imp,
+    save = ifelse(output == 'png', T, F),
+    table_dir = ifelse(
+      output == 'png',
+      paste0(here::here('Vulnerability'), '/', spp, '/Figures'),
+      NULL
+    )
+  )
+
+  ### combine the images
+
+  if (output == 'png') {
+    # 1. Read the saved images
+    img_exp <- magick::image_read(paste0(
+      here::here('Exposure'),
       '/',
       spp,
-      '/Figures/combined_table_allvars_',
-      hindcast_release,
-      '_',
-      hindcast_yr_range,
-      '_',
-      forecast_release,
-      '_',
-      forecast_init,
+      '/Figures/exposure_table_allvar_',
+      spp,
       '.png'
-    )
-  )
-  magick::image_write(
-    stacked_img,
-    paste0(
-      here::here('Vulnerability'),
-      '/',
+    ))
+
+    img_sens <- magick::image_read(paste0(
+      here::here('Sensitivity/Final/Summary_Tables'),
+      '/sensitivity_table_',
       spp,
-      '/Figures/combined_table_allvars_',
-      hindcast_release,
-      '_',
-      hindcast_yr_range,
-      '_',
-      forecast_release,
-      '_',
-      forecast_init,
-      '.pdf'
-    )
-  )
-  #pdf
-  pdf(
-    paste0(
-      here::here('Vulnerability'),
-      '/',
-      spp,
-      '/Figures/combined_table_allvars_',
-      hindcast_release,
-      '_',
-      hindcast_yr_range,
-      '_',
-      forecast_release,
-      '_',
-      forecast_init,
-      '.pdf'
-    ),
-    width = 11,
-    height = 8
-  )
-  plot(stacked_img)
-  dev.off()
-
-  ## do it again but with subsetted exposure and corresponding vulnerability
-  img_exp <- magick::image_read(paste0(
-    here::here('Exposure'),
-    '/',
-    spp,
-    '/Figures/exposure_table_impvar_',
-    spp,
-    '.png'
-  ))
-
-  img_vuln <- magick::image_read(paste0(
-    here::here('Vulnerability'),
-    '/',
-    spp,
-    '/Figures/vulnerability_table_impvar_',
-    spp,
-    '.png'
-  ))
-
-  # 2. Trim the baked-in white margins off all sides
-  img_exp <- magick::image_trim(img_exp)
-  img_vuln <- magick::image_trim(img_vuln)
-
-  # 3. Stack them vertically (stack = TRUE) & save
-  stacked_img <- magick::image_append(
-    c(img_sens, img_exp, img_vuln),
-    stack = TRUE
-  )
-  magick::image_write(
-    stacked_img,
-    paste0(
-      here::here('Vulnerability'),
-      '/',
-      spp,
-      '/Figures/combined_table_impvars_',
-      hindcast_release,
-      '_',
-      hindcast_yr_range,
-      '_',
-      forecast_release,
-      '_',
-      forecast_init,
       '.png'
-    )
-  )
-  #pdf
-  pdf(
-    paste0(
+    ))
+
+    img_vuln <- magick::image_read(paste0(
       here::here('Vulnerability'),
       '/',
       spp,
-      '/Figures/combined_table_impvars_',
-      hindcast_release,
-      '_',
-      hindcast_yr_range,
-      '_',
-      forecast_release,
-      '_',
-      forecast_init,
-      '2.pdf'
-    ),
-    width = 11,
-    height = 8
-  )
-  plot(stacked_img)
-  dev.off()
+      '/Figures/vulnerability_table_allvar_',
+      spp,
+      '.png'
+    ))
 
-} else {
+    # 2. Trim the baked-in white margins off all sides
+    img_exp <- magick::image_trim(img_exp)
+    img_sens <- magick::image_trim(img_sens)
+    img_vuln <- magick::image_trim(img_vuln)
 
-  # 2. Combine and save as one HTML file
-  combined_html <- htmltools::tagList(
-    htmltools::tags$style(htmltools::HTML("
+    # 3. Stack them vertically (stack = TRUE) & save
+    stacked_img <- magick::image_append(
+      c(img_sens, img_exp, img_vuln),
+      stack = TRUE
+    )
+    magick::image_write(
+      stacked_img,
+      paste0(
+        here::here('Vulnerability'),
+        '/',
+        spp,
+        '/Figures/combined_table_allvars_',
+        hindcast_release,
+        '_',
+        hindcast_yr_range,
+        '_',
+        forecast_release,
+        '_',
+        forecast_init,
+        '.png'
+      )
+    )
+    magick::image_write(
+      stacked_img,
+      paste0(
+        here::here('Vulnerability'),
+        '/',
+        spp,
+        '/Figures/combined_table_allvars_',
+        hindcast_release,
+        '_',
+        hindcast_yr_range,
+        '_',
+        forecast_release,
+        '_',
+        forecast_init,
+        '.pdf'
+      )
+    )
+    #pdf
+    pdf(
+      paste0(
+        here::here('Vulnerability'),
+        '/',
+        spp,
+        '/Figures/combined_table_allvars_',
+        hindcast_release,
+        '_',
+        hindcast_yr_range,
+        '_',
+        forecast_release,
+        '_',
+        forecast_init,
+        '.pdf'
+      ),
+      width = 11,
+      height = 8
+    )
+    plot(stacked_img)
+    dev.off()
+
+    ## do it again but with subsetted exposure and corresponding vulnerability
+    img_exp <- magick::image_read(paste0(
+      here::here('Exposure'),
+      '/',
+      spp,
+      '/Figures/exposure_table_impvar_',
+      spp,
+      '.png'
+    ))
+
+    img_vuln <- magick::image_read(paste0(
+      here::here('Vulnerability'),
+      '/',
+      spp,
+      '/Figures/vulnerability_table_impvar_',
+      spp,
+      '.png'
+    ))
+
+    # 2. Trim the baked-in white margins off all sides
+    img_exp <- magick::image_trim(img_exp)
+    img_vuln <- magick::image_trim(img_vuln)
+
+    # 3. Stack them vertically (stack = TRUE) & save
+    stacked_img <- magick::image_append(
+      c(img_sens, img_exp, img_vuln),
+      stack = TRUE
+    )
+    magick::image_write(
+      stacked_img,
+      paste0(
+        here::here('Vulnerability'),
+        '/',
+        spp,
+        '/Figures/combined_table_impvars_',
+        hindcast_release,
+        '_',
+        hindcast_yr_range,
+        '_',
+        forecast_release,
+        '_',
+        forecast_init,
+        '.png'
+      )
+    )
+    #pdf
+    pdf(
+      paste0(
+        here::here('Vulnerability'),
+        '/',
+        spp,
+        '/Figures/combined_table_impvars_',
+        hindcast_release,
+        '_',
+        hindcast_yr_range,
+        '_',
+        forecast_release,
+        '_',
+        forecast_init,
+        '2.pdf'
+      ),
+      width = 11,
+      height = 8
+    )
+    plot(stacked_img)
+    dev.off()
+  } else {
+    # 2. Combine and save as one HTML file
+    combined_html <- htmltools::tagList(
+      htmltools::tags$style(htmltools::HTML(
+        "
     /* Remove gt's default 10px top/bottom container padding */
     .gt_container_wrapper > div {
       padding-top: 0px !important;
@@ -470,49 +518,63 @@ if(output == 'png'){
     .gt_container_wrapper + .gt_container_wrapper {
       margin-top: -2px;
     }
-  ")),
-    htmltools::div(class = "gt_container_wrapper", gt::as_raw_html(sensTable)),
-    htmltools::div(class = "gt_container_wrapper", gt::as_raw_html(expTable)),
-    htmltools::div(class = "gt_container_wrapper", gt::as_raw_html(vTableA))
-  )
+  "
+      )),
+      htmltools::div(
+        class = "gt_container_wrapper",
+        gt::as_raw_html(sensTable)
+      ),
+      htmltools::div(class = "gt_container_wrapper", gt::as_raw_html(expTable)),
+      htmltools::div(class = "gt_container_wrapper", gt::as_raw_html(vTableA))
+    )
 
-  htmltools::save_html(combined_html, file = paste0(
-    here::here('Vulnerability'),
-    '/',
-    spp,
-    '/Figures/combined_table_allvars_',
-    hindcast_release,
-    '_',
-    hindcast_yr_range,
-    '_',
-    forecast_release,
-    '_',
-    forecast_init,
-    '.html'
-  ))
+    htmltools::save_html(
+      combined_html,
+      file = paste0(
+        here::here('Vulnerability'),
+        '/',
+        spp,
+        '/Figures/combined_table_allvars_',
+        hindcast_release,
+        '_',
+        hindcast_yr_range,
+        '_',
+        forecast_release,
+        '_',
+        forecast_init,
+        '.html'
+      )
+    )
 
-  # 2. Combine and save as one HTML file
-  combined_html <- htmltools::tagList(
-    htmltools::div(style = "margin-bottom: 10px;", gt::as_raw_html(sensTable)),
-    htmltools::div(style = "margin-bottom: 10px;", gt::as_raw_html(expTableImp)),
-    htmltools::div(gt::as_raw_html(vTableI))
-  )
+    # 2. Combine and save as one HTML file
+    combined_html <- htmltools::tagList(
+      htmltools::div(
+        style = "margin-bottom: 10px;",
+        gt::as_raw_html(sensTable)
+      ),
+      htmltools::div(
+        style = "margin-bottom: 10px;",
+        gt::as_raw_html(expTableImp)
+      ),
+      htmltools::div(gt::as_raw_html(vTableI))
+    )
 
-  htmltools::save_html(combined_html, file = paste0(
-    here::here('Vulnerability'),
-    '/',
-    spp,
-    '/Figures/combined_table_impvars_',
-    hindcast_release,
-    '_',
-    hindcast_yr_range,
-    '_',
-    forecast_release,
-    '_',
-    forecast_init,
-    '.html'
-  ))
-}
-
+    htmltools::save_html(
+      combined_html,
+      file = paste0(
+        here::here('Vulnerability'),
+        '/',
+        spp,
+        '/Figures/combined_table_impvars_',
+        hindcast_release,
+        '_',
+        hindcast_yr_range,
+        '_',
+        forecast_release,
+        '_',
+        forecast_init,
+        '.html'
+      )
+    )
+  }
 } #end function
-

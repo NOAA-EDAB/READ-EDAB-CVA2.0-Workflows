@@ -269,7 +269,9 @@ make_sensitivity_table(
 
 #### make rasters for vulnerability calculation
 #get bathymetry for masking
-statics <- terra::rast(here::here('SDMs/Data/staticVariables_cropped_terra_reproj.tif'))
+statics <- terra::rast(here::here(
+  'SDMs/Data/staticVariables_cropped_terra_reproj.tif'
+))
 bathy <- statics$bathy
 
 # 1. Create your master list and a cleaned, lowercase "key"
@@ -297,7 +299,7 @@ key_target[key_target == "monkfishgoosefish"] <- "monkfish"
 # match() finds the index, which we use to pull the perfectly capitalized string
 sensitivityDF$File_Name <- master_names[match(key_target, key_master)]
 
-sensitivityDF <- sensitivityDF[-which(sensitivityDF$Species == 'Soft clam'),]
+sensitivityDF <- sensitivityDF[-which(sensitivityDF$Species == 'Soft clam'), ]
 
 stock_key <- c(
   "EGOM" = "Eastern Gulf of Maine",
@@ -307,7 +309,7 @@ stock_key <- c(
   "GOM" = "Gulf of Maine",
   "GBGOM" = "Gulf of Maine/Georges Bank",
   "CCGOM" = "Gulf of Maine/Cape Cod",
-  "SNEMA"    = "Southern New England/Mid-Atlantic",
+  "SNEMA" = "Southern New England/Mid-Atlantic",
   "MAB" = 'Mid Atlantic Bight',
   'MARI' = 'MA/RI',
   'LIS' = 'Long Island Sound',
@@ -393,7 +395,7 @@ stock_key <- c(
   "GOM" = "Gulf of Maine",
   "GBGOM" = "Gulf of Maine/Georges Bank",
   "CCGOM" = "Gulf of Maine/Cape Cod",
-  "SNEMA"    = "Southern New England/Mid-Atlantic",
+  "SNEMA" = "Southern New England/Mid-Atlantic",
   "MAB" = 'Mid Atlantic Bight',
   'MARI' = 'MA/RI',
   'LIS' = 'Long Island Sound',

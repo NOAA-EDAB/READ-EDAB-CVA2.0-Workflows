@@ -151,7 +151,7 @@ plot_sdm_wrapper <- function(
       )
     )
   )
-  
+
   plot_sdms(
     sdm = avgHSM[[11:20]],
     stocks = stocks,
@@ -176,7 +176,7 @@ plot_sdm_wrapper <- function(
       )
     )
   )
-  
+
   plot_sdms(
     sdm = avgHSM[[21:31]],
     stocks = stocks,
@@ -340,8 +340,8 @@ plot_sdm_wrapper <- function(
       )
     )
   )
-  
-  ##make effort plot 
+
+  ##make effort plot
   #load in data
   data <- read.csv(here::here(
     "SDMs",
@@ -354,20 +354,21 @@ plot_sdm_wrapper <- function(
       paste0(bathy_suffix, suffix),
       '.csv'
     )
+  ))
+
+  plot_effort(
+    data = data,
+    year_col = 'year',
+    month_col = 'month',
+    pa_col = 'pa',
+    years = 1993:2023,
+    months = 1:12,
+    fig_name = paste0(
+      file.path(here::here('SDMs'), spp, 'figures'),
+      paste0(
+        '/effort_grid_',
+        release
+      )
+    )
   )
-  )
-  
-  plot_effort(data = data,
-              year_col = 'year', 
-              month_col = 'month', 
-              pa_col = 'pa', 
-              years = 1993:2023,
-              months = 1:12,
-              fig_name = paste0(
-                file.path(here::here('SDMs'), spp, 'figures'),
-                paste0(
-                  '/effort_grid_',
-                  release
-                )
-              ))
 }
