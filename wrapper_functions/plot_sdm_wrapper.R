@@ -101,6 +101,7 @@ plot_sdm_wrapper <- function(
   names(avgHSM) <- 1993:2023
 
   #plot annual maps
+  #all (pngs will not be good, pdfs will be multi page)
   plot_sdms(
     sdm = avgHSM,
     stocks = stocks,
@@ -115,6 +116,81 @@ plot_sdm_wrapper <- function(
         'figures',
         paste0(
           'mean_SDM_annual_',
+          toupper(model),
+          '_',
+          type,
+          '_',
+          release,
+          ifelse(type == 'forecast', paste0('_', init), '')
+        )
+      )
+    )
+  )
+  #by decade
+  plot_sdms(
+    sdm = avgHSM[[1:10]],
+    stocks = stocks,
+    coastline = coastline,
+    bathymetry = bathymetry,
+    panel_names = 1993:2002,
+    type = 'model',
+    fig_name = paste0(
+      file.path(
+        here::here("SDMs"),
+        spp,
+        "figures",
+        paste0(
+          'mean_SDM_annual_1993_2002_',
+          toupper(model),
+          '_',
+          type,
+          '_',
+          release,
+          ifelse(type == 'forecast', paste0('_', init), '')
+        )
+      )
+    )
+  )
+
+  plot_sdms(
+    sdm = avgHSM[[11:20]],
+    stocks = stocks,
+    coastline = coastline,
+    bathymetry = bathymetry,
+    panel_names = 2003:2012,
+    type = 'model',
+    fig_name = paste0(
+      file.path(
+        here::here("SDMs"),
+        spp,
+        "figures",
+        paste0(
+          'mean_SDM_annual_2003_2012_',
+          toupper(model),
+          '_',
+          type,
+          '_',
+          release,
+          ifelse(type == 'forecast', paste0('_', init), '')
+        )
+      )
+    )
+  )
+
+  plot_sdms(
+    sdm = avgHSM[[21:31]],
+    stocks = stocks,
+    coastline = coastline,
+    bathymetry = bathymetry,
+    panel_names = 2013:2023,
+    type = 'model',
+    fig_name = paste0(
+      file.path(
+        here::here("SDMs"),
+        spp,
+        "figures",
+        paste0(
+          'mean_SDM_annual_2013_2023_',
           toupper(model),
           '_',
           type,
@@ -259,7 +335,39 @@ plot_sdm_wrapper <- function(
     fig_name = paste0(
       file.path(here::here('SDMs'), spp, 'figures'),
       paste0(
-        '/variable_importance_all'
+        '/variable_importance_',
+        release
+      )
+    )
+  )
+
+  ##make effort plot
+  #load in data
+  data <- read.csv(here::here(
+    "SDMs",
+    spp,
+    paste0(
+      'fisheries_environment_matched_',
+      type,
+      '_',
+      release,
+      paste0(bathy_suffix, suffix),
+      '.csv'
+    )
+  ))
+
+  plot_effort(
+    data = data,
+    year_col = 'year',
+    month_col = 'month',
+    pa_col = 'pa',
+    years = 1993:2023,
+    months = 1:12,
+    fig_name = paste0(
+      file.path(here::here('SDMs'), spp, 'figures'),
+      paste0(
+        '/effort_grid_',
+        release
       )
     )
   )

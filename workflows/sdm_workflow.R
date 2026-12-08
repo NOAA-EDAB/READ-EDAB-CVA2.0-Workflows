@@ -23,7 +23,7 @@ library(logger)
 #create species folders and appropriate subfolders
 spp.list <- read.csv('spp_list.csv')
 spp.list$Name <- gsub(' ', '', spp.list$Common.Name)
-spp.list <- spp.list[-42]
+spp.list <- spp.list[-42, ]
 
 #make directory for each species if it doesn't exist; if directory exists, it is not changed
 for (x in 1:nrow(spp.list)) {
