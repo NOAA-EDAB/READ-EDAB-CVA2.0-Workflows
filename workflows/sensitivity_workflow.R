@@ -193,7 +193,7 @@ write.csv(attribute, './Final/data_quality_2_0_final_scores_v2.csv') #save resul
 
 #make sensitivity tables
 #reload things in if they aren't in already
-sens <- read.csv('./Final/cva2.0_sensitivity_final_raw_scores.csv') #load in final csv file
+sens <- read.csv(here::here('Sensitivity/Final/cva2.0_sensitivity_final_raw_scores.csv')) #load in final csv file
 sens <- sens[sens$Attributes != 'Exposure Factor', ] #make sure that only sensitivity is included - expert scores were only used in sensitivity for CVA2.0 but this just makes sure there aren't any empty columns
 sens$Stock.Name <- replace(
   sens$Stock.Name,
@@ -220,12 +220,12 @@ sensG$Stock <- 'global'
 sensAll <- rbind(sens, sensG)
 sensAll$Species <- gsub('/', ' ', sensAll$Species)
 
-sensitivityDF <- read.csv('./Final/sensitivity_2_0_final_scores_v2.csv')
+sensitivityDF <- read.csv(here::here('Sensitivity/Final/sensitivity_2_0_final_scores_v2.csv'))
 colnames(sensitivityDF)[1] <- 'Stock.Name'
 sensitivityDF <- split_species_stocks(sensitivityDF, 'Stock.Name')
 sensitivityDF$Species <- gsub('/', ' ', sensitivityDF$Species)
 
-attributeDQ <- read.csv('./Final/data_quality_2_0_final_scores_v2.csv')
+attributeDQ <- read.csv(here::here('Sensitivity/Final/data_quality_2_0_final_scores_v2.csv'))
 colnames(attributeDQ)[1] <- 'Stock.Name'
 attributeDQ <- split_species_stocks(attributeDQ, 'Stock.Name')
 attributeDQ$Species <- gsub('/', ' ', attributeDQ$Species)
@@ -306,10 +306,6 @@ stock_key <- c(
   "WGOM" = "Western Gulf of Maine",
   "GOM" = "Gulf of Maine",
   "GBGOM" = "Gulf of Maine/Georges Bank",
-<<<<<<< HEAD
-  "SNEMA" = "Southern New England/Mid-Atlantic",
-  "CCGOM" = "Gulf of Maine/Cape Cod",
-=======
   "CCGOM" = "Gulf of Maine/Cape Cod",  
   "SNEMA"    = "Southern New England/Mid-Atlantic",
   "MAB" = 'Mid Atlantic Bight',
@@ -317,7 +313,6 @@ stock_key <- c(
   'LIS' = 'Long Island Sound',
   'NJ-NYB' = 'NJ/NY',
   'DMV' = 'DE/MA/VA',
->>>>>>> ab8be44f5279c5df96308402f0bb51ca9b428f2f
   "NORTH" = "Northern",
   "SOUTH" = 'Southern',
   "global" = "Range"
@@ -331,16 +326,12 @@ for (x in 1:length(unique(sensitivityDF$Species))) {
   if (!is.na(fname)) {
     #load a exposure raster to use as a template
     template <- terra::rast(paste0(
-<<<<<<< HEAD
       file.path(
         here::here('Exposure'),
         fname,
         'Data',
         'total_exposure_map_all_var_r20250925_i202501_r20250715_20142023.tif'
-=======
-      file.path(here::here('Exposure'), fname, 'Data',
-                'total_exposure_map_all_var_r20250925_i202501_r20250715_20142023.tif')
-    ))
+    )))
     
     #load stocks if available
     if (file.exists(here::here(paste0('shpfiles/species_stock_areas/', gsub(" ", '', unique(sensitivityDF$Species)[x]), '.shp')))) {
@@ -364,7 +355,6 @@ for (x in 1:length(unique(sensitivityDF$Species))) {
         bathymetry = bathy,
         bathymetry_range = c(-1000, 0),
         r_template = template
->>>>>>> ab8be44f5279c5df96308402f0bb51ca9b428f2f
       )
     ))
 
@@ -426,10 +416,6 @@ stock_key <- c(
   "WGOM" = "Western Gulf of Maine",
   "GOM" = "Gulf of Maine",
   "GBGOM" = "Gulf of Maine/Georges Bank",
-<<<<<<< HEAD
-  "SNEMA" = "Southern New England/Mid-Atlantic",
-  "CCGOM" = "Gulf of Maine/Cape Cod",
-=======
   "CCGOM" = "Gulf of Maine/Cape Cod",  
   "SNEMA"    = "Southern New England/Mid-Atlantic",
   "MAB" = 'Mid Atlantic Bight',
@@ -437,7 +423,6 @@ stock_key <- c(
   'LIS' = 'Long Island Sound',
   'NJ-NYB' = 'NJ/NY',
   'DMV' = 'DE/MA/VA',
->>>>>>> ab8be44f5279c5df96308402f0bb51ca9b428f2f
   "NORTH" = "Northern",
   "SOUTH" = 'Southern',
   "global" = "Range"
@@ -472,6 +457,11 @@ sensitivityDF$Species <- replace(
   sensitivityDF$Species == 'Short finned squid',
   'Short fin squid'
 )
+sensitivityDF$Species <- replace(
+  sensitivityDF$Species,
+  sensitivityDF$Species == 'Atlantic menhaden',
+  'Atlantic Menhaden'
+)
 
 for (x in 1:length(unique(sensitivityDF$Species))) {
   #load it in
@@ -487,17 +477,17 @@ for (x in 1:length(unique(sensitivityDF$Species))) {
 
   #load stocks if available
   if (
-    file.exists(paste0(
-      '../shpfiles/species_stock_areas/',
+    file.exists(here::here(paste0(
+      'shpfiles/species_stock_areas/',
       gsub(" ", '', unique(sensitivityDF$Species)[x]),
       '.shp'
-    ))
+    )))
   ) {
-    stocks <- terra::vect(paste0(
-      '../shpfiles/species_stock_areas/',
+    stocks <- terra::vect(here::here(paste0(
+      'shpfiles/species_stock_areas/',
       gsub(" ", '', unique(sensitivityDF$Species)[x]),
       '.shp'
-    ))
+    )))
   } else {
     stocks <- NULL
   }
@@ -523,3 +513,4 @@ for (x in 1:length(unique(sensitivityDF$Species))) {
 
   print(unique(sensitivityDF$Species)[x])
 }
+
