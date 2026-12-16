@@ -9,13 +9,11 @@ here::i_am(
 library(spatialcva)
 library(parallel)
 
-setwd(here::here("Sensitivity"))
-
 ##################################
 ##### PRELIMINARY ANALYSIS #######
 ##################################
 ### PRELIMINARY SCORES
-sens <- read.csv('./Preliminary/cva2.0_sensitivity_prelim_raw_scores.csv') #load in final csv file
+sens <- read.csv(here::here('Sensitivity/Preliminary/cva2.0_sensitivity_prelim_raw_scores.csv')) #load in final csv file
 sens <- sens[sens$Attributes != 'Exposure Factor', ] #make sure that only sensitivity is included - expert scores were only used in sensitivity for CVA2.0 but this just makes sure there aren't any empty columns
 
 #create list of data.frames for each species/stock
@@ -30,15 +28,21 @@ sensitivity.bootstrap <- lapply(
   calculate_sensitivity,
   bootstrap = T
 ) #we have ~1/2 of the species as 1.0 so in theory this should take ~30 minutes in sequence or ~10 in parallel based on above tests
+sensitivity <- do.call(rbind, species.sensitivity)
+
+#subset to just total column for certainty calculation
+sensitivity.boot <- lapply(sensitivity.bootstrap, `[[`, "Total Sensitivity")
 
 #get certainty
 sensitivity.certainty <- mapply(
-  calculate_sensitivity_certainty,
-  sensitivity.bootstrap,
-  species.sensitivity,
+  calculate_bootstrap_certainty,
+  sensitivity.boot,
+  sensitivity$`Total Sensitivity`,
   SIMPLIFY = F
 )
-sensitivityDF <- do.call(rbind, sensitivity.certainty)
+sensitivityDF <- as.data.frame(do.call(rbind, sensitivity.certainty))
+sensitivityDF <- cbind(sensitivity, sensitivityDF$Certainty)
+names(sensitivityDF)[ncol(sensitivityDF)] <- 'Certainty'
 write.csv(sensitivityDF, './Preliminary/sensitivity_2_0_prelim_scores.csv') #save results
 
 ## make data.quality spreadsheet
@@ -109,15 +113,21 @@ sensitivity.bootstrap <- lapply(
   calculate_sensitivity,
   bootstrap = T
 ) #takes about an hour for 42 species
+sensitivity <- do.call(rbind, species.sensitivity)
+
+#subset to just total column for certainty calculation
+sensitivity.boot <- lapply(sensitivity.bootstrap, `[[`, "Total Sensitivity")
 
 #get certainty
 sensitivity.certainty <- mapply(
-  calculate_sensitivity_certainty,
-  sensitivity.bootstrap,
-  species.sensitivity,
+  calculate_bootstrap_certainty,
+  sensitivity.boot,
+  sensitivity$`Total Sensitivity`,
   SIMPLIFY = F
 )
-sensitivityDF <- do.call(rbind, sensitivity.certainty)
+sensitivityDF <- as.data.frame(do.call(rbind, sensitivity.certainty))
+sensitivityDF <- cbind(sensitivity, sensitivityDF$Certainty)
+names(sensitivityDF)[ncol(sensitivityDF)] <- 'Certainty'
 
 ##calculate "global" sensitivities for species with multiple stocks
 sensG <- sens[!is.na(sens$Stock), ] #remove species with Stock == NA to subset to only species that had stocks
@@ -134,15 +144,21 @@ sensitivity.bootstrap <- lapply(
   calculate_sensitivity,
   bootstrap = T
 ) #takes about an hour for 42 species
+sensitivity <- do.call(rbind, species.sensitivity)
+
+#subset to just total column for certainty calculation
+sensitivity.boot <- lapply(sensitivity.bootstrap, `[[`, "Total Sensitivity")
 
 #get certainty
 sensitivity.certainty <- mapply(
-  calculate_sensitivity_certainty,
-  sensitivity.bootstrap,
-  species.sensitivity,
+  calculate_bootstrap_certainty,
+  sensitivity.boot,
+  sensitivity$`Total Sensitivity`,
   SIMPLIFY = F
 )
-sensitivityG <- do.call(rbind, sensitivity.certainty)
+sensitivityG <- as.data.frame(do.call(rbind, sensitivity.certainty))
+sensitivityG <- cbind(sensitivity, sensitivityG$Certainty)
+names(sensitivityG)[ncol(sensitivityG)] <- 'Certainty'
 
 #add 'global' tag to sensitivityG to merge
 rownames(sensitivityG) <- paste(rownames(sensitivityG), 'global', sep = '-')
