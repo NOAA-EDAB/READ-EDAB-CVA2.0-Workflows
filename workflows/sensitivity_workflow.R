@@ -343,7 +343,13 @@ for (x in 1:length(unique(sensitivityDF$Species))) {
     ))
 
     #load stocks if available
-    if (file.exists(here::here(paste0('shpfiles/species_stock_areas/', gsub(" ", '', unique(sensitivityDF$Species)[x]), '.shp')))) {
+    if (
+      file.exists(here::here(paste0(
+        'shpfiles/species_stock_areas/',
+        gsub(" ", '', unique(sensitivityDF$Species)[x]),
+        '.shp'
+      )))
+    ) {
       stocks <- terra::vect(here::here(paste0(
         'shpfiles/species_stock_areas/',
         gsub(" ", '', unique(sensitivityDF$Species)[x]),
