@@ -431,7 +431,7 @@ stock_key <- c(
   "GOM" = "Gulf of Maine",
   "GBGOM" = "Gulf of Maine/Georges Bank",
   "CCGOM" = "Gulf of Maine/Cape Cod",
-  "SNEMA"    = "Southern New England/Mid-Atlantic",
+  "SNEMA" = "Southern New England/Mid-Atlantic",
   "MAB" = 'Mid Atlantic Bight',
   'MARI' = 'MA/RI',
   'LIS' = 'Long Island Sound',
