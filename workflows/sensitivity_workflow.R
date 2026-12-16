@@ -360,17 +360,17 @@ for (x in 1:length(unique(sensitivityDF$Species))) {
     }
 
     srast <- make_sensitivity_raster(
-        species = unique(sensitivityDF$Species)[x],
-        sensitivity = sensitivityDF,
-        stocks = stocks,
-        species_col = 'Species',
-        stock_col = 'Stock',
-        stock_key = stock_key,
-        total_sens_col = 'Total.Sensitivity',
-        bathymetry = bathy,
-        bathymetry_range = c(-1000, 0),
-        r_template = template
-      )
+      species = unique(sensitivityDF$Species)[x],
+      sensitivity = sensitivityDF,
+      stocks = stocks,
+      species_col = 'Species',
+      stock_col = 'Stock',
+      stock_key = stock_key,
+      total_sens_col = 'Total.Sensitivity',
+      bathymetry = bathy,
+      bathymetry_range = c(-1000, 0),
+      r_template = template
+    )
 
     #load stocks if available
     if (
