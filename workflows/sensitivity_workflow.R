@@ -43,34 +43,24 @@ sensitivity.certainty <- mapply(
 sensitivityDF <- as.data.frame(do.call(rbind, sensitivity.certainty))
 sensitivityDF <- cbind(sensitivity, sensitivityDF$Certainty)
 names(sensitivityDF)[ncol(sensitivityDF)] <- 'Certainty'
-write.csv(sensitivityDF, './Preliminary/sensitivity_2_0_prelim_scores.csv') #save results
+write.csv(sensitivityDF, here::here('Sensitivity/Preliminary/sensitivity_2_0_prelim_scores.csv')) #save results
 
 ## make data.quality spreadsheet
 dq <- lapply(species.data.list, calculate_data_quality)
 attributeDQ <- do.call(rbind, dq)
-write.csv(attributeDQ, './Preliminary/data_quality_2_0_prelim_scores.csv') #save results
+write.csv(attributeDQ, here::here('Sensitivity/Preliminary/data_quality_2_0_prelim_scores.csv')) #save results
 
 #####make materials for discussions
-
-#individual scorer reports - one pdf per scorer
-makereport_scorerbarplots(
+make_sensitivity_barplots(
   data = sens,
   species = unique(sens$Stock.Name),
-  plots.folder.name = './Preliminary/Individual_Scorer_Barplots',
-  sensitivity = T,
-  plotDataQuality = T,
-  preliminary = T
-)
-
-#all barplots report - a single pdf with all barplots, one page per species
-makereport_sensitivitybarplots(
-  data = sens,
-  species = unique(sens$Stock.Name),
-  plots.file.name = './Preliminary/Scorer_Barplots_2_0.pdf',
-  sensitivity = T,
-  plotDataQuality = T,
-  preliminary = T,
-  plotLegend = F
+    plots_name = here::here('Sensitivity/Preliminary/Scorer_Barplots_2_0'),
+    sensitivity = TRUE,
+    plot_data_quality = FALSE,
+    plot_legend = TRUE,
+    preliminary = TRUE,
+    scorer = TRUE,
+    scorer_dir = here::here('Sensitivity/Preliminary/Individual_Scorer_Barplots')
 )
 
 ##################################
@@ -79,7 +69,7 @@ makereport_sensitivitybarplots(
 ##### FINAL ANALYSIS #############
 ##################################
 
-sens <- read.csv('./Final/cva2.0_sensitivity_final_raw_scores.csv') #load in final csv file
+sens <- read.csv(here::here('Sensitivity/Final/cva2.0_sensitivity_final_raw_scores.csv')) #load in final csv file
 sens <- sens[sens$Attributes != 'Exposure Factor', ] #make sure that only sensitivity is included - expert scores were only used in sensitivity for CVA2.0 but this just makes sure there aren't any empty columns
 
 #data cleaning
@@ -168,7 +158,7 @@ sensitivity <- rbind(sensitivityDF, sensitivityG)
 sensitivity <- sensitivity[order(rownames(sensitivity)), ]
 
 #save
-write.csv(sensitivity, './Final/sensitivity_2_0_final_scores_v2.csv') #save results
+write.csv(sensitivity, here::here('Sensitivity/Final/sensitivity_2_0_final_scores_v2.csv')) #save results
 
 ##### make data.quality spreadsheet
 #by stocks
@@ -202,92 +192,7 @@ rownames(attributeG) <- paste(rownames(attributeG), 'global', sep = '-')
 attribute <- rbind(attributeDQ, attributeG)
 attribute <- attribute[order(rownames(attribute)), ]
 
-write.csv(attribute, './Final/data_quality_2_0_final_scores_v2.csv') #save results
-
-#####reports
-#barplot reports aren't needed for final results, so just make the final tables for species narratives
-
-#make sensitivity tables
-#reload things in if they aren't in already
-sens <- read.csv(here::here(
-  'Sensitivity/Final/cva2.0_sensitivity_final_raw_scores.csv'
-)) #load in final csv file
-sens <- sens[sens$Attributes != 'Exposure Factor', ] #make sure that only sensitivity is included - expert scores were only used in sensitivity for CVA2.0 but this just makes sure there aren't any empty columns
-sens$Stock.Name <- replace(
-  sens$Stock.Name,
-  sens$Stock.Name == 'Short-finned squid',
-  'Short finned squid'
-)
-sens$Stock.Name <- replace(
-  sens$Stock.Name,
-  sens$Stock.Name == 'Long-finned squid',
-  'Long finned squid'
-)
-sens$Stock.Name <- replace(
-  sens$Stock.Name,
-  sens$Stock.Name == "Smooth dogfish shark-Atlantic",
-  'Smooth dogfish'
-)
-sens <- split_species_stocks(sens, 'Stock.Name')
-
-##calculate "global" sensitivities for species with multiple stocks
-sensG <- sens[!is.na(sens$Stock), ] #remove species with Stock == NA to subset to only species that had stocks
-sensG$Stock.Name <- paste(sensG$Species, 'global', sep = '-')
-sensG$Stock <- 'global'
-
-sensAll <- rbind(sens, sensG)
-sensAll$Species <- gsub('/', ' ', sensAll$Species)
-
-sensitivityDF <- read.csv(here::here(
-  'Sensitivity/Final/sensitivity_2_0_final_scores_v2.csv'
-))
-colnames(sensitivityDF)[1] <- 'Stock.Name'
-sensitivityDF <- split_species_stocks(sensitivityDF, 'Stock.Name')
-sensitivityDF$Species <- gsub('/', ' ', sensitivityDF$Species)
-
-attributeDQ <- read.csv(here::here(
-  'Sensitivity/Final/data_quality_2_0_final_scores_v2.csv'
-))
-colnames(attributeDQ)[1] <- 'Stock.Name'
-attributeDQ <- split_species_stocks(attributeDQ, 'Stock.Name')
-attributeDQ$Species <- gsub('/', ' ', attributeDQ$Species)
-
-clean_attributes <- unique(sens$Attribute.Name)
-clean_attributes[5] <- 'Historical Variability in Temperature'
-
-ns_stocks <- c(
-  'global',
-  'Northern',
-  'Eastern Gulf of Maine',
-  'Western Gulf of Maine',
-  'Gulf of Maine',
-  'Gulf of Maine/Georges Bank',
-  'Georges Bank',
-  'Gulf of Maine/Cape Cod',
-  'Southern New England',
-  'MA/RI',
-  'NJ/NY',
-  'Southern New England/Mid-Atlantic',
-  'Long Island Sound',
-  'Mid Atlantic Bight',
-  'DE/MA/VA',
-  'Southern'
-)
-
-make_sensitivity_table(
-  species = unique(sensAll$Species),
-  species_col = 'Species',
-  stock_col = 'Stock',
-  total_sens_col = 'Total.Sensitivity',
-  certainty_col = 'Certainty',
-  attribute_names_raw = colnames(sensitivityDF)[4:15],
-  attribute_names_clean = clean_attributes,
-  stock_order = ns_stocks,
-  raw_data = sensAll,
-  sensitivity = sensitivityDF,
-  data_quality = attributeDQ,
-  table_dir = './Final/Summary_Tables/'
-)
+write.csv(attribute, here::here('Sensitivity/Final/data_quality_2_0_final_scores_v2.csv')) #save results
 
 #### make rasters for vulnerability calculation
 #get bathymetry for masking
