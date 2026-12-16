@@ -339,7 +339,8 @@ for (x in 1:length(unique(sensitivityDF$Species))) {
         fname,
         'Data',
         'total_exposure_map_all_var_r20250925_i202501_r20250715_20142023.tif'
-    )))
+      )
+    ))
 
     #load stocks if available
     if (file.exists(here::here(paste0('shpfiles/species_stock_areas/', gsub(" ", '', unique(sensitivityDF$Species)[x]), '.shp')))) {
