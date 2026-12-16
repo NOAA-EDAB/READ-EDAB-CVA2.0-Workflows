@@ -222,7 +222,9 @@ sensG$Stock <- 'global'
 sensAll <- rbind(sens, sensG)
 sensAll$Species <- gsub('/', ' ', sensAll$Species)
 
-sensitivityDF <- read.csv(here::here('Sensitivity/Final/sensitivity_2_0_final_scores_v2.csv'))
+sensitivityDF <- read.csv(here::here(
+  'Sensitivity/Final/sensitivity_2_0_final_scores_v2.csv'
+))
 colnames(sensitivityDF)[1] <- 'Stock.Name'
 sensitivityDF <- split_species_stocks(sensitivityDF, 'Stock.Name')
 sensitivityDF$Species <- gsub('/', ' ', sensitivityDF$Species)
