@@ -358,7 +358,7 @@ for (x in 1:length(unique(sensitivityDF$Species))) {
         bathymetry_range = c(-1000, 0),
         r_template = template
       )
-    ))
+    )
 
     #load stocks if available
     if (
