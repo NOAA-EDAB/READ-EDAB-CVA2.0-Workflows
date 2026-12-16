@@ -229,7 +229,9 @@ colnames(sensitivityDF)[1] <- 'Stock.Name'
 sensitivityDF <- split_species_stocks(sensitivityDF, 'Stock.Name')
 sensitivityDF$Species <- gsub('/', ' ', sensitivityDF$Species)
 
-attributeDQ <- read.csv(here::here('Sensitivity/Final/data_quality_2_0_final_scores_v2.csv'))
+attributeDQ <- read.csv(here::here(
+  'Sensitivity/Final/data_quality_2_0_final_scores_v2.csv'
+))
 colnames(attributeDQ)[1] <- 'Stock.Name'
 attributeDQ <- split_species_stocks(attributeDQ, 'Stock.Name')
 attributeDQ$Species <- gsub('/', ' ', attributeDQ$Species)
