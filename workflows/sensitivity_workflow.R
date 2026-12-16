@@ -193,7 +193,9 @@ write.csv(attribute, './Final/data_quality_2_0_final_scores_v2.csv') #save resul
 
 #make sensitivity tables
 #reload things in if they aren't in already
-sens <- read.csv(here::here('Sensitivity/Final/cva2.0_sensitivity_final_raw_scores.csv')) #load in final csv file
+sens <- read.csv(here::here(
+  'Sensitivity/Final/cva2.0_sensitivity_final_raw_scores.csv'
+)) #load in final csv file
 sens <- sens[sens$Attributes != 'Exposure Factor', ] #make sure that only sensitivity is included - expert scores were only used in sensitivity for CVA2.0 but this just makes sure there aren't any empty columns
 sens$Stock.Name <- replace(
   sens$Stock.Name,
