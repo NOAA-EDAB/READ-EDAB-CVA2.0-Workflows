@@ -67,7 +67,7 @@ var.names <- c(
 )
 
 #load in bathy for masking
-staticR <- terra::rast('../SDMs/Data/staticVariables_cropped_terra_reproj.tif') #staticR
+staticR <- terra::rast(here::here('SDMs/Data/staticVariables_cropped_terra_reproj.tif')) #staticR
 #bathy object = staticR$bathy
 bathy <- terra::wrap(staticR$bathy) #this is required because of the way terra holds rasters in memory and how things are distributed in parallel with future_map; the bathy raster gets unwrapped within the wrapper function
 
@@ -135,13 +135,26 @@ for (x in var.names) {
 }
 
 #make and save nice plots of raw exposure, ranked exposure, and climatologies
+#get bathymetry for plotting
+statics <- terra::rast(here::here(
+  'SDMs/Data/staticVariables_cropped_terra_reproj.tif'
+))
+bathy <- statics$bathy
+
+#get coastline for plotting
+land <- terra::vect(here::here(
+  'shpfiles/gshhg-shp-2.3.7/GSHHS_shp/i/GSHHS_i_L1.shp'
+))
+landNE <- terra::crop(land, bathy)
+
 #climatologies
 #2014-2023
 for (x in var.names) {
-  hindcast_path <- paste0(
-    '/home/kgallagher/ClimateVulnerabilityAssessment2.0/SDMs/Data/MOM6/raw_MOM6_',
+  hindcast_path <- here::here(paste0(
+    'SDMs/Data/MOM6/raw_MOM6_',
     x,
     '_hindcast_r20250715_global.tif'
+  )
   )
   hindcast <- terra::rast(hindcast_path)
   hindcast <- hindcast[[253:372]] #last ten years of hindcast (2014-2023)
@@ -153,26 +166,48 @@ for (x in var.names) {
   )
 
   pdf(
-    paste0(
-      './RawExposure/Figures/climatologies/',
+    here::here(paste0(
+      'Exposure/RawExposure/Figures/climatologies/',
       x,
       '_climatology_hindcast_r20250715.pdf'
-    ),
+    )),
     width = 11,
     height = 8
   )
-  terra::plot(avgs, main = month.abb, range = range(avgs[], na.rm = T))
+  par(mfrow=c(3,4))
+  for(m in 1:terra::nlyr(avgs)){
+    terra::plot(avgs[[m]], main = month.abb[m], range = range(avgs[], na.rm = T))
+    terra::plot(landNE['id'], col = 'grey', add = T)
+  }
+  dev.off()
+  
+  png(
+    here::here(paste0(
+      'Exposure/RawExposure/Figures/climatologies/',
+      x,
+      '_climatology_hindcast_r20250715.png'
+    )),
+    width = 11,
+    height = 8, 
+    units = 'in', 
+    res = 300
+  )
+  par(mfrow=c(3,4))
+  for(m in 1:terra::nlyr(avgs)){
+    terra::plot(avgs[[m]], main = month.abb[m], range = range(avgs[], na.rm = T))
+    terra::plot(landNE['id'], col = 'grey', add = T)
+  }
   dev.off()
   print(x)
 }
 
 #2025-2035
 for (x in var.names) {
-  forecast_path <- paste0(
-    '../SDMs/Data/MOM6/raw_MOM6_',
+  forecast_path <- here::here(paste0(
+    'SDMs/Data/MOM6/raw_MOM6_',
     x,
     '_forecast_r20250925_i202501_global_average.tif'
-  )
+  ))
   forecast <- terra::rast(forecast_path)
 
   avgs <- terra::tapp(
@@ -182,35 +217,57 @@ for (x in var.names) {
   )
 
   pdf(
-    paste0(
-      './RawExposure/Figures/climatologies/',
+    here::here(paste0(
+      'Exposure/RawExposure/Figures/climatologies/',
       x,
       '_climatology_forecast_r20250925_i202501.pdf'
-    ),
+    )),
     width = 11,
     height = 8
   )
-  terra::plot(avgs, main = month.abb, range = range(avgs[], na.rm = T))
+  par(mfrow=c(3,4))
+  for(m in 1:terra::nlyr(avgs)){
+    terra::plot(avgs[[m]], main = month.abb[m], range = range(avgs[], na.rm = T))
+    terra::plot(landNE['id'], col = 'grey', add = T)
+  }
+  dev.off()
+  
+  png(
+   here::here(paste0(
+      'Exposure/RawExposure/Figures/climatologies/',
+      x,
+      '_climatology_forecast_r20250925_i202501.png'
+    )),
+    width = 11,
+    height = 8,
+    units = 'in', 
+    res = 300
+  )
+  par(mfrow=c(3,4))
+  for(m in 1:terra::nlyr(avgs)){
+    terra::plot(avgs[[m]], main = month.abb[m], range = range(avgs[], na.rm = T))
+    terra::plot(landNE['id'], col = 'grey', add = T)
+  }
   dev.off()
   print(x)
 }
 
 #forecast - hindcast
 for (x in var.names) {
-  hindcast_path <- paste0(
-    '/home/kgallagher/ClimateVulnerabilityAssessment2.0/SDMs/Data/MOM6/raw_MOM6_',
+  hindcast_path <- here::here(paste0(
+    'SDMs/Data/MOM6/raw_MOM6_',
     x,
     '_hindcast_r20250715_global.tif'
-  )
+  ))
   hindcast <- terra::rast(hindcast_path)
   hindcast <- hindcast[[253:372]] #last ten years of hindcast (2014-2023)
   hAvg <- avg_model_data(hindcast, spatial_temporal = T)
 
-  forecast_path <- paste0(
-    '../SDMs/Data/MOM6/raw_MOM6_',
+  forecast_path <- here::here(paste0(
+    'SDMs/Data/MOM6/raw_MOM6_',
     x,
     '_forecast_r20250925_i202501_global_average.tif'
-  )
+  ))
   forecast <- terra::rast(forecast_path)
 
   fAvg <- terra::tapp(
@@ -223,51 +280,91 @@ for (x in var.names) {
   diff_rast <- fAvg - hAvg
 
   pdf(
-    paste0(
-      './RawExposure/Figures/differences/',
+    here::here(paste0(
+      'Exposure/RawExposure/Figures/differences/',
       x,
       '_differences.pdf'
-    ),
+    )),
     width = 11,
     height = 8
   )
-  terra::plot(
-    diff_rast,
-    main = month.abb,
-    range = range(diff_rast[], na.rm = T)
+  par(mfrow=c(3,4))
+  for(m in 1:terra::nlyr(diff_rast)){
+    terra::plot(diff_rast[[m]], main = month.abb[m], range = range(diff_rast[], na.rm = T))
+    terra::plot(landNE['id'], col = 'grey', add = T)
+  }
+  dev.off()
+  
+  png(
+   here::here(paste0(
+      'Exposure/RawExposure/Figures/differences/',
+      x,
+      '_differences.png'
+    )),
+    width = 11,
+    height = 8,
+    units = 'in', 
+    res = 300
   )
+  par(mfrow=c(3,4))
+  for(m in 1:terra::nlyr(diff_rast)){
+    terra::plot(diff_rast[[m]], main = month.abb[m], range = range(diff_rast[], na.rm = T))
+    terra::plot(landNE['id'], col = 'grey', add = T)
+  }
   dev.off()
   print(x)
 }
 
 #raw exposure
 for (x in var.names) {
-  raw <- terra::rast(paste0(
-    './RawExposure/Data/',
+  raw <- terra::rast(here::here(paste0(
+    'Exposure/RawExposure/Data/',
     x,
     '_rawexposure_r20250925_i202501_r20250715_20142023_global.tif'
-  ))
+  )))
   pdf(
-    paste0(
-      './RawExposure/Figures/raw/',
+    here::here(paste0(
+      'Exposure/RawExposure/Figures/raw/',
       x,
       '_exposure.pdf'
-    ),
+    )),
     width = 11,
     height = 8
   )
-  terra::plot(raw, main = month.abb, range = range(raw[], na.rm = T))
+  par(mfrow=c(3,4))
+  for(m in 1:terra::nlyr(raw)){
+    terra::plot(raw[[m]], main = month.abb[m], range = range(raw[], na.rm = T))
+    terra::plot(landNE['id'], col = 'grey', add = T)
+  }
+  dev.off()
+  
+  png(
+    here::here(paste0(
+      'Exposure/RawExposure/Figures/raw/',
+      x,
+      '_exposure.png'
+    )),
+    width = 11,
+    height = 8,
+    units = 'in', 
+    res = 300
+  )
+  par(mfrow=c(3,4))
+  for(m in 1:terra::nlyr(raw)){
+    terra::plot(raw[[m]], main = month.abb[m], range = range(raw[], na.rm = T))
+    terra::plot(landNE['id'], col = 'grey', add = T)
+  }
   dev.off()
   print(x)
 }
 
 #ranked exposure
 for (x in var.names) {
-  ranked <- terra::rast(paste0(
-    './RawExposure/Data/',
+  ranked <- terra::rast(here::here(paste0(
+    'Exposure/RawExposure/Data/',
     x,
     '_rankedexposure_r20250925_i202501_r20250715_20142023_global.tif'
-  ))
+  )))
 
   # 1. Create a duplicate of your raster specifically for plotting
   plot_ranked <- ranked
@@ -283,16 +380,39 @@ for (x in var.names) {
   )
 
   pdf(
-    paste0(
-      './RawExposure/Figures/ranked/',
+    here::here(paste0(
+      'Exposure/RawExposure/Figures/ranked/',
       x,
       '_ranked_exposure.pdf'
-    ),
+    )),
     width = 11,
     height = 8
   )
   # 4. Plot the temporary object
-  terra::plot(plot_ranked, main = month.abb, range = c(1, 4), all_levels = T)
+  par(mfrow=c(3,4))
+  for(m in 1:terra::nlyr(plot_ranked)){
+    terra::plot(plot_ranked[[m]], main = month.abb[m], range = c(1, 4), all_levels = T)
+    terra::plot(landNE['id'], col = 'grey', add = T)
+  }
+  dev.off()
+  
+  png(
+    here::here(paste0(
+      'Exposure/RawExposure/Figures/ranked/',
+      x,
+      '_ranked_exposure.png'
+    )),
+    width = 11,
+    height = 8,
+    units = 'in',
+    res = 300
+  )
+  # 4. Plot the temporary object
+  par(mfrow=c(3,4))
+  for(m in 1:terra::nlyr(plot_ranked)){
+    terra::plot(plot_ranked[[m]], main = month.abb[m], range = c(1, 4), all_levels = T)
+    terra::plot(landNE['id'], col = 'grey', add = T)
+  }
   dev.off()
   print(x)
 }
