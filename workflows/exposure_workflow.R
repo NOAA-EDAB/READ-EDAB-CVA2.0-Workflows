@@ -67,7 +67,9 @@ var.names <- c(
 )
 
 #load in bathy for masking
-staticR <- terra::rast(here::here('SDMs/Data/staticVariables_cropped_terra_reproj.tif')) #staticR
+staticR <- terra::rast(here::here(
+  'SDMs/Data/staticVariables_cropped_terra_reproj.tif'
+)) #staticR
 #bathy object = staticR$bathy
 bathy <- terra::wrap(staticR$bathy) #this is required because of the way terra holds rasters in memory and how things are distributed in parallel with future_map; the bathy raster gets unwrapped within the wrapper function
 
@@ -154,8 +156,7 @@ for (x in var.names) {
     'SDMs/Data/MOM6/raw_MOM6_',
     x,
     '_hindcast_r20250715_global.tif'
-  )
-  )
+  ))
   hindcast <- terra::rast(hindcast_path)
   hindcast <- hindcast[[253:372]] #last ten years of hindcast (2014-2023)
 
@@ -174,13 +175,17 @@ for (x in var.names) {
     width = 11,
     height = 8
   )
-  par(mfrow=c(3,4))
-  for(m in 1:terra::nlyr(avgs)){
-    terra::plot(avgs[[m]], main = month.abb[m], range = range(avgs[], na.rm = T))
+  par(mfrow = c(3, 4))
+  for (m in 1:terra::nlyr(avgs)) {
+    terra::plot(
+      avgs[[m]],
+      main = month.abb[m],
+      range = range(avgs[], na.rm = T)
+    )
     terra::plot(landNE['id'], col = 'grey', add = T)
   }
   dev.off()
-  
+
   png(
     here::here(paste0(
       'Exposure/RawExposure/Figures/climatologies/',
@@ -188,13 +193,17 @@ for (x in var.names) {
       '_climatology_hindcast_r20250715.png'
     )),
     width = 11,
-    height = 8, 
-    units = 'in', 
+    height = 8,
+    units = 'in',
     res = 300
   )
-  par(mfrow=c(3,4))
-  for(m in 1:terra::nlyr(avgs)){
-    terra::plot(avgs[[m]], main = month.abb[m], range = range(avgs[], na.rm = T))
+  par(mfrow = c(3, 4))
+  for (m in 1:terra::nlyr(avgs)) {
+    terra::plot(
+      avgs[[m]],
+      main = month.abb[m],
+      range = range(avgs[], na.rm = T)
+    )
     terra::plot(landNE['id'], col = 'grey', add = T)
   }
   dev.off()
@@ -225,27 +234,35 @@ for (x in var.names) {
     width = 11,
     height = 8
   )
-  par(mfrow=c(3,4))
-  for(m in 1:terra::nlyr(avgs)){
-    terra::plot(avgs[[m]], main = month.abb[m], range = range(avgs[], na.rm = T))
+  par(mfrow = c(3, 4))
+  for (m in 1:terra::nlyr(avgs)) {
+    terra::plot(
+      avgs[[m]],
+      main = month.abb[m],
+      range = range(avgs[], na.rm = T)
+    )
     terra::plot(landNE['id'], col = 'grey', add = T)
   }
   dev.off()
-  
+
   png(
-   here::here(paste0(
+    here::here(paste0(
       'Exposure/RawExposure/Figures/climatologies/',
       x,
       '_climatology_forecast_r20250925_i202501.png'
     )),
     width = 11,
     height = 8,
-    units = 'in', 
+    units = 'in',
     res = 300
   )
-  par(mfrow=c(3,4))
-  for(m in 1:terra::nlyr(avgs)){
-    terra::plot(avgs[[m]], main = month.abb[m], range = range(avgs[], na.rm = T))
+  par(mfrow = c(3, 4))
+  for (m in 1:terra::nlyr(avgs)) {
+    terra::plot(
+      avgs[[m]],
+      main = month.abb[m],
+      range = range(avgs[], na.rm = T)
+    )
     terra::plot(landNE['id'], col = 'grey', add = T)
   }
   dev.off()
@@ -288,27 +305,35 @@ for (x in var.names) {
     width = 11,
     height = 8
   )
-  par(mfrow=c(3,4))
-  for(m in 1:terra::nlyr(diff_rast)){
-    terra::plot(diff_rast[[m]], main = month.abb[m], range = range(diff_rast[], na.rm = T))
+  par(mfrow = c(3, 4))
+  for (m in 1:terra::nlyr(diff_rast)) {
+    terra::plot(
+      diff_rast[[m]],
+      main = month.abb[m],
+      range = range(diff_rast[], na.rm = T)
+    )
     terra::plot(landNE['id'], col = 'grey', add = T)
   }
   dev.off()
-  
+
   png(
-   here::here(paste0(
+    here::here(paste0(
       'Exposure/RawExposure/Figures/differences/',
       x,
       '_differences.png'
     )),
     width = 11,
     height = 8,
-    units = 'in', 
+    units = 'in',
     res = 300
   )
-  par(mfrow=c(3,4))
-  for(m in 1:terra::nlyr(diff_rast)){
-    terra::plot(diff_rast[[m]], main = month.abb[m], range = range(diff_rast[], na.rm = T))
+  par(mfrow = c(3, 4))
+  for (m in 1:terra::nlyr(diff_rast)) {
+    terra::plot(
+      diff_rast[[m]],
+      main = month.abb[m],
+      range = range(diff_rast[], na.rm = T)
+    )
     terra::plot(landNE['id'], col = 'grey', add = T)
   }
   dev.off()
@@ -331,13 +356,13 @@ for (x in var.names) {
     width = 11,
     height = 8
   )
-  par(mfrow=c(3,4))
-  for(m in 1:terra::nlyr(raw)){
+  par(mfrow = c(3, 4))
+  for (m in 1:terra::nlyr(raw)) {
     terra::plot(raw[[m]], main = month.abb[m], range = range(raw[], na.rm = T))
     terra::plot(landNE['id'], col = 'grey', add = T)
   }
   dev.off()
-  
+
   png(
     here::here(paste0(
       'Exposure/RawExposure/Figures/raw/',
@@ -346,11 +371,11 @@ for (x in var.names) {
     )),
     width = 11,
     height = 8,
-    units = 'in', 
+    units = 'in',
     res = 300
   )
-  par(mfrow=c(3,4))
-  for(m in 1:terra::nlyr(raw)){
+  par(mfrow = c(3, 4))
+  for (m in 1:terra::nlyr(raw)) {
     terra::plot(raw[[m]], main = month.abb[m], range = range(raw[], na.rm = T))
     terra::plot(landNE['id'], col = 'grey', add = T)
   }
@@ -389,13 +414,18 @@ for (x in var.names) {
     height = 8
   )
   # 4. Plot the temporary object
-  par(mfrow=c(3,4))
-  for(m in 1:terra::nlyr(plot_ranked)){
-    terra::plot(plot_ranked[[m]], main = month.abb[m], range = c(1, 4), all_levels = T)
+  par(mfrow = c(3, 4))
+  for (m in 1:terra::nlyr(plot_ranked)) {
+    terra::plot(
+      plot_ranked[[m]],
+      main = month.abb[m],
+      range = c(1, 4),
+      all_levels = T
+    )
     terra::plot(landNE['id'], col = 'grey', add = T)
   }
   dev.off()
-  
+
   png(
     here::here(paste0(
       'Exposure/RawExposure/Figures/ranked/',
@@ -408,9 +438,14 @@ for (x in var.names) {
     res = 300
   )
   # 4. Plot the temporary object
-  par(mfrow=c(3,4))
-  for(m in 1:terra::nlyr(plot_ranked)){
-    terra::plot(plot_ranked[[m]], main = month.abb[m], range = c(1, 4), all_levels = T)
+  par(mfrow = c(3, 4))
+  for (m in 1:terra::nlyr(plot_ranked)) {
+    terra::plot(
+      plot_ranked[[m]],
+      main = month.abb[m],
+      range = c(1, 4),
+      all_levels = T
+    )
     terra::plot(landNE['id'], col = 'grey', add = T)
   }
   dev.off()
