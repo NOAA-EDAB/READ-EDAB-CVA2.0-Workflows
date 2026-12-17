@@ -1175,26 +1175,27 @@ for (i in 1:nrow(spp.list)) {
       # Assuming your PDFs follow a naming convention:
       imp_plot_pdf = here::here(
         spp_dir,
-        'figures',
-        paste0('/variable_importance_radars_', release, '.pdf')
+        'figures/variable_importance_radars_r20250715.pdf')
       ),
       results_pdf = here::here(
         spp_dir,
-        'figures',
-        paste0('/mean_SDM_hindcast_', release, '.pdf')
-      ),
+        'figures/mean_SDM_monthly_ENSEMBLE_hindcast_r20250715.pdf'),
+      results_decade1_pdf = here::here(
+        spp_dir,
+        'figures/mean_SDM_annual_1993_2002_ENSEMBLE_hindcast_r20250715.pdf'),
+      results_decade2_pdf = here::here(
+        spp_dir,
+        'figures/mean_SDM_annual_2003_2012_ENSEMBLE_hindcast_r20250715.pdf'),
+      results_decade3_pdf = here::here(
+        spp_dir,
+        'figures/mean_SDM_annual_2013_2023_ENSEMBLE_hindcast_r20250715.pdf'),
       resid_hist = here::here(
         spp_dir,
-        'figures',
-        paste0('/histogram_residuals_', release, '.pdf')
-      ),
+        'figures/hist_residuals_ENSEMBLE_hindcast_r20250715.pdf'),
       resid_map = here::here(
         spp_dir,
-        'figures',
-        paste0('/mean_residuals_', release, '.pdf')
-      )
+        'figures/mean_residuals_ENSEMBLE_hindcast_r20250715.pdf')
     )
-  )
 
   #move to final folder
   # Determine where Quarto actually saved the file
