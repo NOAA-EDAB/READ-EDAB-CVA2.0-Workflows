@@ -43,40 +43,41 @@ variable_exposures_wrapper <- function(
   corr_suffix <- if (rm_corr) "rmcorr" else ""
 
   # Define standard paths
-  predictions_path <- 
-    here::here('SDMs',
-    spp,
-    'output_rasters',
-    paste0(
-      'ENSEMBLE_hindcast_',
-      hindcast_release,
-      '_',
-      bathy_suffix,
-      suffix,
-      '.tif'
+  predictions_path <-
+    here::here(
+      'SDMs',
+      spp,
+      'output_rasters',
+      paste0(
+        'ENSEMBLE_hindcast_',
+        hindcast_release,
+        '_',
+        bathy_suffix,
+        suffix,
+        '.tif'
+      )
     )
-  )
-  
 
   # Load training data
-  training_name <- 
-    here::here('SDMs',
-    spp,
-    paste0(
-      'training_',
-      training_years[1],
-      '_',
-      training_years[2],
-      '_',
-      corr_suffix,
-      '_hindcast_',
-      hindcast_release,
-      '_',
-      bathy_suffix,
-      suffix,
-      '.csv'
+  training_name <-
+    here::here(
+      'SDMs',
+      spp,
+      paste0(
+        'training_',
+        training_years[1],
+        '_',
+        training_years[2],
+        '_',
+        corr_suffix,
+        '_hindcast_',
+        hindcast_release,
+        '_',
+        bathy_suffix,
+        suffix,
+        '.csv'
+      )
     )
-  )
 
   if (!file.exists(training_name)) {
     logger::log_error("Data file missing for species: {spp}.")
@@ -112,20 +113,21 @@ variable_exposures_wrapper <- function(
   #ranked exposure data
   exp_rasters <- vector(mode = 'list', length = length(d_names))
   for (x in seq_along(d_names)) {
-    raster_path <- here::here('Exposure/RawExposure/Data/',
-                              paste0(
-                                d_names[x],
-                                '_rankedexposure_',
-                                forecast_release,
-                                '_',
-                                forecast_init,
-                                '_',
-                                hindcast_release,
-                                '_',
-                                hindcast_yr_range,
-                                '_global.tif'
-                              )
-                    )
+    raster_path <- here::here(
+      'Exposure/RawExposure/Data/',
+      paste0(
+        d_names[x],
+        '_rankedexposure_',
+        forecast_release,
+        '_',
+        forecast_init,
+        '_',
+        hindcast_release,
+        '_',
+        hindcast_yr_range,
+        '_global.tif'
+      )
+    )
     if (!file.exists(raster_path)) {
       logger::log_error("Missing upstream raster for {spp}: {raster_path}")
       return(NULL)
@@ -151,7 +153,10 @@ variable_exposures_wrapper <- function(
   )
   terra::writeRaster(
     x = mapExp,
-    filename = here::here('Exposure', spp, 'Data',
+    filename = here::here(
+      'Exposure',
+      spp,
+      'Data',
       paste0(
         '/variable_exposure_maps_',
         forecast_release,
@@ -173,8 +178,16 @@ variable_exposures_wrapper <- function(
   # STEP 3: Calculate Exposures Across Time
   # ==========================================================
 
-  if (file.exists(here::here('shpfiles/species_stock_areas/', paste0(spp, '.shp')))) {
-    stocks <- terra::vect(here::here('shpfiles/species_stock_areas/', paste0(spp, '.shp')))
+  if (
+    file.exists(here::here(
+      'shpfiles/species_stock_areas/',
+      paste0(spp, '.shp')
+    ))
+  ) {
+    stocks <- terra::vect(here::here(
+      'shpfiles/species_stock_areas/',
+      paste0(spp, '.shp')
+    ))
   } else {
     stocks <- NULL
     logger::log_info(
@@ -191,8 +204,10 @@ variable_exposures_wrapper <- function(
   )
   saveRDS(
     vecExp,
-    file = 
-      here::here('Exposure', spp, 'Data',
+    file = here::here(
+      'Exposure',
+      spp,
+      'Data',
       paste0(
         '/variable_exposure_timeseries_',
         forecast_release,

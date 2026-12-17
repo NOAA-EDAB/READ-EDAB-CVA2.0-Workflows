@@ -39,41 +39,36 @@ get_model_data_wrapper <- function(
   #check for log directory
   if (
     !dir.exists(
-      here::here("SDMs",
-      'logs'
-    ))
+      here::here("SDMs", 'logs')
+    )
   ) {
     dir.create(
-        here::here("SDMs",
-        'logs'
-      ),
+      here::here("SDMs", 'logs'),
       recursive = TRUE
     )
   }
 
-  log_path <- 
-    here::here("SDMs",
-    'logs',
-    paste0('mom6_', source, '.log')
-  )
+  log_path <-
+    here::here("SDMs", 'logs', paste0('mom6_', source, '.log'))
   logger::log_appender(logger::appender_file(log_path))
   logger::log_info("Starting variable: {short_name} using source: {source}")
 
   # Define the raw file path up front to check for its existence
-  raw_filename <- 
-    here::here("SDMs/Data/MOM6",
-    paste0(
-      'raw_MOM6_',
-      short_name,
-      '_',
-      source,
-      '_',
-      release,
-      init_suffix,
-      suffix,
-      '.tif'
+  raw_filename <-
+    here::here(
+      "SDMs/Data/MOM6",
+      paste0(
+        'raw_MOM6_',
+        short_name,
+        '_',
+        source,
+        '_',
+        release,
+        init_suffix,
+        suffix,
+        '.tif'
+      )
     )
-  )
 
   # --- CHECKPOINT CHECK: Skip Pulling if Raw File Exists ---
   if (file.exists(raw_filename) && !force_overwrite) {
@@ -155,17 +150,18 @@ get_model_data_wrapper <- function(
         r <- raw_data$raw
         terra::writeRaster(
           r,
-          filename =
-            here::here('SDMs/Data/MOM6/raw_MOM6_',
-          paste0(short_name,
-            '_',
-            source,
-            '_',
-            release,
-            init_suffix,
-            suffix,
-            '_ensembles.tif'
-          )
+          filename = here::here(
+            'SDMs/Data/MOM6/raw_MOM6_',
+            paste0(
+              short_name,
+              '_',
+              source,
+              '_',
+              release,
+              init_suffix,
+              suffix,
+              '_ensembles.tif'
+            )
           ),
           overwrite = TRUE
         )
@@ -175,15 +171,17 @@ get_model_data_wrapper <- function(
           a,
           filename = here::here(
             './Data/MOM6/raw_MOM6_',
-            paste0(short_name,
-            '_',
-            source,
-            '_',
-            release,
-            init_suffix,
-            suffix,
-            '_average.tif'
-          )),
+            paste0(
+              short_name,
+              '_',
+              source,
+              '_',
+              release,
+              init_suffix,
+              suffix,
+              '_average.tif'
+            )
+          ),
           overwrite = TRUE
         )
         logger::log_info("{short_name} raw {source} data saved to disk")
@@ -193,7 +191,7 @@ get_model_data_wrapper <- function(
     )
   }
 
-  if(source == 'forecast'){
+  if (source == 'forecast') {
     ##assume you want to move forward with the average of the ensembles
     raw_data <- raw_data$average
   }
@@ -224,8 +222,8 @@ get_model_data_wrapper <- function(
   if (spatial_temporal) {
     terra::writeRaster(
       avg_data,
-      filename = 
-        here::here("SDMs/Data/MOM6",
+      filename = here::here(
+        "SDMs/Data/MOM6",
         paste0(
           'avg_',
           short_name,
@@ -242,15 +240,16 @@ get_model_data_wrapper <- function(
     )
     terra::writeRaster(
       sd_data,
-      filename = 
-        here::here("SDMs/Data/MOM6",
+      filename = here::here(
+        "SDMs/Data/MOM6",
         paste0(
           'sd_',
           short_name,
           '_',
           source,
           '_',
-          release, bathy_suffix,
+          release,
+          bathy_suffix,
           init_suffix,
           suffix,
           '.tif'
@@ -261,15 +260,16 @@ get_model_data_wrapper <- function(
   } else {
     saveRDS(
       avg_data,
-      file = 
-        here::here("SDMs/Data/MOM6",
+      file = here::here(
+        "SDMs/Data/MOM6",
         paste0(
           'avg_',
           short_name,
           '_',
           source,
           '_',
-          release, bathy_suffix,
+          release,
+          bathy_suffix,
           init_suffix,
           suffix,
           '.rds'
@@ -278,15 +278,16 @@ get_model_data_wrapper <- function(
     )
     saveRDS(
       sd_data,
-      file = 
-        here::here("SDMs/Data/MOM6",
+      file = here::here(
+        "SDMs/Data/MOM6",
         paste0(
           'sd_',
           short_name,
           '_',
           source,
           '_',
-          release, bathy_suffix,
+          release,
+          bathy_suffix,
           init_suffix,
           suffix,
           '.rds'
@@ -304,20 +305,22 @@ get_model_data_wrapper <- function(
     spatial_temporal = spatial_temporal
   )
 
-  norm_filename <- 
-    here::here("SDMs/Data/MOM6",
-    paste0(
-      'norm_',
-      short_name,
-      '_',
-      source,
-      '_',
-      release, bathy_suffix,
-      init_suffix,
-      suffix,
-      '.tif'
+  norm_filename <-
+    here::here(
+      "SDMs/Data/MOM6",
+      paste0(
+        'norm_',
+        short_name,
+        '_',
+        source,
+        '_',
+        release,
+        bathy_suffix,
+        init_suffix,
+        suffix,
+        '.tif'
+      )
     )
-  )
   terra::writeRaster(norm_data, filename = norm_filename, overwrite = TRUE)
 
   logger::log_info("{short_name} data normalized and saved")

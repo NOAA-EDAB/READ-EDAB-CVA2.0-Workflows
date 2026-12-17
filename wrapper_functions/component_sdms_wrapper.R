@@ -78,18 +78,15 @@ component_sdms_wrapper <- function(
       #check for log directory
       if (
         !dir.exists(
-          here::here("SDMs",
-                     'logs'
-          ))
+          here::here("SDMs", 'logs')
+        )
       ) {
         dir.create(
-          here::here("SDMs",
-                     'logs'
-          ),
+          here::here("SDMs", 'logs'),
           recursive = TRUE
         )
       }
-      
+
       log_file <- file.path(here::here("SDMs"), 'logs', paste0(model, '.log'))
       logger::log_appender(appender_file(log_file))
 
@@ -230,7 +227,9 @@ component_sdms_wrapper <- function(
         }
 
         saveRDS(imp, file = importance_path)
-        logger::log_info("Variable importance successfully saved to {importance_path}")
+        logger::log_info(
+          "Variable importance successfully saved to {importance_path}"
+        )
       }
 
       # ==========================================================
@@ -251,19 +250,24 @@ component_sdms_wrapper <- function(
 
         env_rasters <- vector(mode = 'list', length = length(d_names))
         for (x in seq_along(d_names)) {
-          raster_path <- 
-            here::here('SDMs/Data/MOM6', 
-            paste0('norm_',
-            d_names[x],
-            '_hindcast_',
-            release,
-            '_',
-            bathy_suffix,
-            suffix,
-            '.tif'
-          ) )
+          raster_path <-
+            here::here(
+              'SDMs/Data/MOM6',
+              paste0(
+                'norm_',
+                d_names[x],
+                '_hindcast_',
+                release,
+                '_',
+                bathy_suffix,
+                suffix,
+                '.tif'
+              )
+            )
           if (!file.exists(raster_path)) {
-            logger::log_error("Missing upstream raster for {spp}: {raster_path}")
+            logger::log_error(
+              "Missing upstream raster for {spp}: {raster_path}"
+            )
             return(NULL)
           }
           env_rasters[[x]] <- terra::rast(raster_path)
@@ -285,7 +289,9 @@ component_sdms_wrapper <- function(
             )
           },
           error = function(e) {
-           logger::log_error("Failed to predict {model} for {spp}: {e$message}")
+            logger::log_error(
+              "Failed to predict {model} for {spp}: {e$message}"
+            )
             return(NULL)
           }
         )
@@ -329,7 +335,9 @@ component_sdms_wrapper <- function(
             )
           },
           error = function(e) {
-            logger::log_error("Failed to evaluate {model} for {spp}: {e$message}")
+            logger::log_error(
+              "Failed to evaluate {model} for {spp}: {e$message}"
+            )
             return(NULL)
           }
         )

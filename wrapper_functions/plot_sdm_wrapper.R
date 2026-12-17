@@ -10,12 +10,12 @@
 #' @param mask_bathy TRUE/FALSE indicating whether or not to use bathymetry data as a mask for raw data
 #' @param rm_corr TRUE/FALSE indicating whether or not correlated environmental covariates were removed. Helps to pull correct training/test dataframes
 #' @param training_years vector with length equal to 2, indicating the maximum and minimum years that identify the desired training datasets
-#' @param component_models Component model names to use in the ensemble. must match the names of files in the evaluations folder. Used to pull tthet correct model variable importances for the variable importance radar plots 
+#' @param component_models Component model names to use in the ensemble. must match the names of files in the evaluations folder. Used to pull tthet correct model variable importances for the variable importance radar plots
 #' @param var_names variable names to include in variable importance radar plots. must match column names in the training dataset
 #' @param coastline shapefile used to plot land in model prediction plots
 #' @param bathymetry spatRaster file of bathymetry data; used to plot bathymetry in stock boundary plots
 #'
-#' @return no returns; figures saved in desired folder. See spatialcva package for details. 
+#' @return no returns; figures saved in desired folder. See spatialcva package for details.
 #'
 plot_sdm_wrapper <- function(
   spp,
@@ -40,31 +40,36 @@ plot_sdm_wrapper <- function(
   #### load in data
 
   #load stocks if available
-  if (file.exists(here::here('shpfiles/species_stock_areas/', paste0(spp, '.shp')))) {
+  if (
+    file.exists(here::here(
+      'shpfiles/species_stock_areas/',
+      paste0(spp, '.shp')
+    ))
+  ) {
     stocks <- terra::vect(
-      here::here('shpfiles/species_stock_areas/',
-      paste0(spp,
-      '.shp'
-    )))
+      here::here('shpfiles/species_stock_areas/', paste0(spp, '.shp'))
+    )
   } else {
     stocks <- NULL
   }
 
   #load maps
   abund <- terra::rast(
-    here::here("SDMs",
-    spp,
-    'output_rasters',
-    paste0(
-      toupper(model),
-      '_',
-      type,
-      '_',
-      release,
-      ifelse(type == 'hindcast', paste0(bathy_suffix, suffix), init),
-      '.tif'
+    here::here(
+      "SDMs",
+      spp,
+      'output_rasters',
+      paste0(
+        toupper(model),
+        '_',
+        type,
+        '_',
+        release,
+        ifelse(type == 'hindcast', paste0(bathy_suffix, suffix), init),
+        '.tif'
+      )
     )
-  ))
+  )
 
   #avg ensemble HSM monthly
   avgHSM <- terra::tapp(
@@ -82,21 +87,21 @@ plot_sdm_wrapper <- function(
     bathymetry = bathymetry,
     panel_names = month.abb,
     type = 'model',
-    fig_name = 
-        here::here("SDMs",
-        spp,
-        'figures',
-        paste0(
-          'mean_SDM_monthly_',
-          toupper(model),
-          '_',
-          type,
-          '_',
-          release,
-          ifelse(type == 'forecast', paste0('_', init), '')
-        )
+    fig_name = here::here(
+      "SDMs",
+      spp,
+      'figures',
+      paste0(
+        'mean_SDM_monthly_',
+        toupper(model),
+        '_',
+        type,
+        '_',
+        release,
+        ifelse(type == 'forecast', paste0('_', init), '')
       )
     )
+  )
 
   #avg ensemble HSM annually
   avgHSM <- terra::tapp(
@@ -115,22 +120,22 @@ plot_sdm_wrapper <- function(
     bathymetry = bathymetry,
     panel_names = 1993:2023,
     type = 'model',
-    fig_name = 
-        here::here("SDMs",
-        spp,
-        'figures',
-        paste0(
-          'mean_SDM_annual_',
-          toupper(model),
-          '_',
-          type,
-          '_',
-          release,
-          ifelse(type == 'forecast', paste0('_', init), '')
-        )
+    fig_name = here::here(
+      "SDMs",
+      spp,
+      'figures',
+      paste0(
+        'mean_SDM_annual_',
+        toupper(model),
+        '_',
+        type,
+        '_',
+        release,
+        ifelse(type == 'forecast', paste0('_', init), '')
       )
     )
-  
+  )
+
   #by decade
   plot_sdms(
     sdm = avgHSM[[1:10]],
@@ -139,21 +144,21 @@ plot_sdm_wrapper <- function(
     bathymetry = bathymetry,
     panel_names = 1993:2002,
     type = 'model',
-    fig_name = 
-        here::here("SDMs",
-        spp,
-        "figures",
-        paste0(
-          'mean_SDM_annual_1993_2002_',
-          toupper(model),
-          '_',
-          type,
-          '_',
-          release,
-          ifelse(type == 'forecast', paste0('_', init), '')
-        )
+    fig_name = here::here(
+      "SDMs",
+      spp,
+      "figures",
+      paste0(
+        'mean_SDM_annual_1993_2002_',
+        toupper(model),
+        '_',
+        type,
+        '_',
+        release,
+        ifelse(type == 'forecast', paste0('_', init), '')
       )
     )
+  )
 
   plot_sdms(
     sdm = avgHSM[[11:20]],
@@ -162,21 +167,21 @@ plot_sdm_wrapper <- function(
     bathymetry = bathymetry,
     panel_names = 2003:2012,
     type = 'model',
-    fig_name = 
-        here::here("SDMs",
-        spp,
-        "figures",
-        paste0(
-          'mean_SDM_annual_2003_2012_',
-          toupper(model),
-          '_',
-          type,
-          '_',
-          release,
-          ifelse(type == 'forecast', paste0('_', init), '')
-        )
+    fig_name = here::here(
+      "SDMs",
+      spp,
+      "figures",
+      paste0(
+        'mean_SDM_annual_2003_2012_',
+        toupper(model),
+        '_',
+        type,
+        '_',
+        release,
+        ifelse(type == 'forecast', paste0('_', init), '')
       )
     )
+  )
 
   plot_sdms(
     sdm = avgHSM[[21:31]],
@@ -185,38 +190,40 @@ plot_sdm_wrapper <- function(
     bathymetry = bathymetry,
     panel_names = 2013:2023,
     type = 'model',
-    fig_name = 
-        here::here("SDMs",
-        spp,
-        "figures",
-        paste0(
-          'mean_SDM_annual_2013_2023_',
-          toupper(model),
-          '_',
-          type,
-          '_',
-          release,
-          ifelse(type == 'forecast', paste0('_', init), '')
-        )
+    fig_name = here::here(
+      "SDMs",
+      spp,
+      "figures",
+      paste0(
+        'mean_SDM_annual_2013_2023_',
+        toupper(model),
+        '_',
+        type,
+        '_',
+        release,
+        ifelse(type == 'forecast', paste0('_', init), '')
       )
     )
+  )
 
   #### 2 plot residuals
   #load observations
   obs <- utils::read.csv(
-    here::here("SDMs",
-    spp,
-    paste0(
-      'fisheries_environment',
-      '_',
-      corr_suffix,
-      '_hindcast_',
-      release,
-      bathy_suffix,
-      suffix,
-      '.csv'
+    here::here(
+      "SDMs",
+      spp,
+      paste0(
+        'fisheries_environment',
+        '_',
+        corr_suffix,
+        '_hindcast_',
+        release,
+        bathy_suffix,
+        suffix,
+        '.csv'
+      )
     )
-  ))
+  )
 
   #plot
   plot_sdms(
@@ -229,52 +236,53 @@ plot_sdm_wrapper <- function(
     coastline = coastline,
     bathymetry = bathymetry,
     type = 'residuals',
-    fig_name = 
-        here::here("SDMs",
-        spp,
-        'figures',
-        paste0(
-          'mean_residuals_',
-          toupper(model),
-          '_',
-          type,
-          '_',
-          release
-        )
-      ),
-    hist_name =
-        here::here("SDMs",
-        spp,
-        'figures',
-        paste0(
-          'hist_residuals_',
-          toupper(model),
-          '_',
-          type,
-          '_',
-          release
-        )
+    fig_name = here::here(
+      "SDMs",
+      spp,
+      'figures',
+      paste0(
+        'mean_residuals_',
+        toupper(model),
+        '_',
+        type,
+        '_',
+        release
+      )
+    ),
+    hist_name = here::here(
+      "SDMs",
+      spp,
+      'figures',
+      paste0(
+        'hist_residuals_',
+        toupper(model),
+        '_',
+        type,
+        '_',
+        release
       )
     )
+  )
 
   ####3 Plot Variable Importance
-  training_name <- 
-    here::here('SDMs',
-    spp,
-    paste0(
-      'training_',
-      training_years[1],
-      '_',
-      training_years[2],
-      '_',
-      corr_suffix,
-      '_hindcast_',
-      release,
-      bathy_suffix,
-      suffix,
-      '.csv'
+  training_name <-
+    here::here(
+      'SDMs',
+      spp,
+      paste0(
+        'training_',
+        training_years[1],
+        '_',
+        training_years[2],
+        '_',
+        corr_suffix,
+        '_hindcast_',
+        release,
+        bathy_suffix,
+        suffix,
+        '.csv'
+      )
     )
-  )
 
   dfT <- utils::read.csv(file.path(training_name))
 
@@ -302,7 +310,11 @@ plot_sdm_wrapper <- function(
 
   imp_list <- imp_list[names(imp_list) %in% toupper(component_models)]
 
-  weights <- readRDS(here::here('SDMs', spp, 'model_output/ensemble_weights.rds')) #weights
+  weights <- readRDS(here::here(
+    'SDMs',
+    spp,
+    'model_output/ensemble_weights.rds'
+  )) #weights
 
   #pull variable names from mapexp
   dyn_vars <- names(dfT)[names(dfT) %in% var_names]
@@ -317,7 +329,8 @@ plot_sdm_wrapper <- function(
   #save
   saveRDS(
     var_imp,
-      here::here('SDMs',
+    here::here(
+      'SDMs',
       spp,
       'model_output',
       'normalized_variable_importance.rds'
@@ -327,11 +340,11 @@ plot_sdm_wrapper <- function(
   plot_variable_radars(
     variable_importance = var_imp,
     fig_name = here::here('SDMs', spp, 'figures'),
-      paste0(
-        '/variable_importance_',
-        release
-      )
+    paste0(
+      '/variable_importance_',
+      release
     )
+  )
 
   ##make effort plot
   #load in data
@@ -356,9 +369,9 @@ plot_sdm_wrapper <- function(
     years = 1993:2023,
     months = 1:12,
     fig_name = here::here('SDMs', spp, 'figures'),
-      paste0(
-        '/effort_grid_',
-        release
-      )
+    paste0(
+      '/effort_grid_',
+      release
     )
+  )
 }

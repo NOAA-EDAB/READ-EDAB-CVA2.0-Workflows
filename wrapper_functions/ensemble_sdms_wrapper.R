@@ -38,7 +38,12 @@ ensemble_sdms_wrapper <- function(
 
       # Define standard paths
       spp_dir <- here::here("SDMs", spp)
-      model_path <- here::here(spp_dir, 'model_output', 'models', 'ENSEMBLE.rds')
+      model_path <- here::here(
+        spp_dir,
+        'model_output',
+        'models',
+        'ENSEMBLE.rds'
+      )
       importance_path <- here::here(
         spp_dir,
         'model_output',
@@ -61,18 +66,15 @@ ensemble_sdms_wrapper <- function(
       #check for log directory
       if (
         !dir.exists(
-          here::here("SDMs",
-                     'logs'
-          ))
+          here::here("SDMs", 'logs')
+        )
       ) {
         dir.create(
-          here::here("SDMs",
-                     'logs'
-          ),
+          here::here("SDMs", 'logs'),
           recursive = TRUE
         )
       }
-      
+
       log_file <- here::here("SDMs", 'logs', 'ensemble.log')
       logger::log_appender(appender_file(log_file))
 
@@ -129,7 +131,7 @@ ensemble_sdms_wrapper <- function(
         logger::log_warn(
           "Ensemble model file already exists for {spp}. Skipping model generation."
         )
-       mod <- readRDS(model_path)
+        mod <- readRDS(model_path)
       } else {
         logger::log_info("Building ensemble model for {spp}...")
 
@@ -194,12 +196,7 @@ ensemble_sdms_wrapper <- function(
         weights <- gini / sum(gini) #we need to make weights like this since AUC bigger = better; whereas RMSE smaller = better
         saveRDS(
           weights,
-          file = 
-            here::here("SDMs",
-            spp,
-            'model_output',
-            'ensemble_weights.rds'
-          )
+          file = here::here("SDMs", spp, 'model_output', 'ensemble_weights.rds')
         )
 
         # Wrap model building in tryCatch to log errors cleanly
@@ -240,11 +237,8 @@ ensemble_sdms_wrapper <- function(
 
         if (!exists("weights")) {
           readRDS(
-            here::here("SDMs",
-            spp,
-            'model_output',
-            'ensemble_weights.rds'
-          ))
+            here::here("SDMs", spp, 'model_output', 'ensemble_weights.rds')
+          )
         }
 
         #load in prediction rasters from other models
@@ -321,7 +315,9 @@ ensemble_sdms_wrapper <- function(
             )
           },
           error = function(e) {
-            logger::log_error("Failed to evaluate ensemble for {spp}: {e$message}")
+            logger::log_error(
+              "Failed to evaluate ensemble for {spp}: {e$message}"
+            )
             return(NULL)
           }
         )

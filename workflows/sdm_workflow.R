@@ -50,19 +50,11 @@ for (x in 1:nrow(spp.list)) {
     showWarnings = T
   ) #model_output/preds folder
   dir.create(
-      here::here("SDMs",
-      spp.list$Name[x],
-      'model_output',
-      'eval_metrics'
-    ),
+    here::here("SDMs", spp.list$Name[x], 'model_output', 'eval_metrics'),
     showWarnings = T
   ) #model_output/eval_metrics folder
   dir.create(
-      here::here("SDMs",
-      spp.list$Name[x],
-      'model_output',
-      'importance'
-    ),
+    here::here("SDMs", spp.list$Name[x], 'model_output', 'importance'),
     showWarnings = T
   ) #model_output/importance folder
   dir.create(
@@ -105,7 +97,9 @@ write.csv(obs, here::here('SDMs/Data/csvs/standardized/Observer_1993_2023.csv'))
 #maine/new hampshire
 menh <- standardize_fisheries_data(
   data_type = 'CSV',
-  csv = here::here('SDMs/Data/csvs/raw/MaineDMR_Trawl_Survey_Tow_Catch_2025-07-17.csv'),
+  csv = here::here(
+    'SDMs/Data/csvs/raw/MaineDMR_Trawl_Survey_Tow_Catch_2025-07-17.csv'
+  ),
   csv_columns = c(
     'towID',
     'Start_Longitude',
@@ -182,7 +176,10 @@ neamap <- standardize_fisheries_data(
   ),
   yr_range = c(1993, 2023)
 )
-write.csv(neamap, here::here('SDMs/Data/csvs/standardized/NEAMAP_1993_2023.csv'))
+write.csv(
+  neamap,
+  here::here('SDMs/Data/csvs/standardized/NEAMAP_1993_2023.csv')
+)
 
 #ny
 ny <- standardize_fisheries_data(
@@ -208,7 +205,10 @@ neamapBFT <- standardize_fisheries_data(
   ),
   yr_range = c(1993, 2023)
 )
-write.csv(neamapBFT, here::here('SDMs/Data/csvs/standardized/NEAMAP.BFT_1993_2023.csv'))
+write.csv(
+  neamapBFT,
+  here::here('SDMs/Data/csvs/standardized/NEAMAP.BFT_1993_2023.csv')
+)
 
 #mass
 massBFT <- standardize_fisheries_data(
@@ -217,7 +217,10 @@ massBFT <- standardize_fisheries_data(
   csv_columns = c('towID', 'Lon', 'Lat', 'Date', 'Num', 'SCI_NAME'),
   yr_range = c(1993, 2023)
 )
-write.csv(massBFT, here::here('SDMs/Data/csvs/standardized/MA.BFT_1993_2023.csv'))
+write.csv(
+  massBFT,
+  here::here('SDMs/Data/csvs/standardized/MA.BFT_1993_2023.csv')
+)
 
 ###additional smooth dogfish presences from HMS
 hmsSD <- standardize_fisheries_data(
@@ -242,7 +245,10 @@ shrimp <- standardize_fisheries_data(
   ),
   yr_range = c(1993, 2023)
 )
-write.csv(shrimp, here::here('SDMs/Data/csvs/standardized/Shrimp_1993_2023.csv'))
+write.csv(
+  shrimp,
+  here::here('SDMs/Data/csvs/standardized/Shrimp_1993_2023.csv')
+)
 
 #gom bll
 gom <- standardize_fisheries_data(
@@ -550,7 +556,9 @@ var.list <- data.frame(
   )
 )
 
-statics <- terra::rast(here::here('SDMs/Data/staticVariables_masked_norm_terra.tif'))
+statics <- terra::rast(here::here(
+  'SDMs/Data/staticVariables_masked_norm_terra.tif'
+))
 statics <- terra::wrap(statics) #to help with parallelization
 
 feeding <- read.csv(here::here('SDMs/feeding_guilds.csv'))
@@ -840,11 +848,11 @@ corr_suffix <- if (rm_corr) "rmcorr" else ""
 
 #subset spp_list to serve as base for csv
 sppEval <- spp_list[,
-                    colnames(spp_list) %in%
-                      c('Common.Name', 'Managing.Body', 'Feeding.Guild', 'Habitat.Guild')
+  colnames(spp_list) %in%
+    c('Common.Name', 'Managing.Body', 'Feeding.Guild', 'Habitat.Guild')
 ]
 
-#create null object 
+#create null object
 sEval <- NULL
 
 component_models <- c('brt', 'gam', 'maxent', 'sdmtmb')
@@ -855,13 +863,13 @@ for (x in 1:nrow(spp_list)) {
     'SDMs',
     spp_list$Name[x],
     'training_1993_2019_rmcorr_hindcast_r20250715_masked_global.csv',
-    )
+  )
 
   dfT <- utils::read.csv(file.path(training_name))
-  
+
   n.pres <- length(which(dfT[, 'pa'] == 1))
   n.abs <- length(which(dfT[, 'pa'] == 0))
-  
+
   #pull in other model AUCs **need to check order of these **
   #load in evaluation metrics
   evalFlist <- dir(
@@ -869,16 +877,16 @@ for (x in 1:nrow(spp_list)) {
     pattern = '.rds',
     full.names = T
   )
-  
+
   #subset list to desired models
   evalFlist <- evalFlist[grepl(
     paste(toupper(c('ensemble', component_models)), collapse = "|"),
     evalFlist
   )]
-  
+
   #reorder evalFlist to put ensemble last
   evalFlist <- evalFlist[c(1, 3:(length(component_models) + 1), 2)]
-  
+
   eval <- vector(length = length(evalFlist))
   for (y in 1:length(evalFlist)) {
     if (!is.na(evalFlist[y])) {
@@ -888,18 +896,18 @@ for (x in 1:nrow(spp_list)) {
       eval[y] <- NA
     }
   } #eval is a vector of the component model + ensemble AUCs
-  
+
   weights <- readRDS(here::here(
     'SDMs',
     spp_list$Name[x],
     'model_output',
     'ensemble_weights.rds'
   )) #weights
-  
+
   if (length(weights) < length(component_models)) {
     weights <- c(weights, NA) #if weights only has 4 models, append an NA
   }
-  
+
   #put it all together and add names
   eval <- c(n.pres, n.abs, eval, weights)
   names(eval) <- c(
@@ -915,7 +923,7 @@ for (x in 1:nrow(spp_list)) {
     "MAXENT.WT",
     'SDMTMB.WT'
   )
-  
+
   #add to sEval
   sEval <- rbind(sEval, eval)
 } #end x
@@ -935,11 +943,15 @@ utils::write.csv(
 ##############################
 
 #get bathymetry for plotting
-statics <- terra::rast(here::here('SDMs/Data/staticVariables_cropped_terra_reproj.tif'))
+statics <- terra::rast(here::here(
+  'SDMs/Data/staticVariables_cropped_terra_reproj.tif'
+))
 bathy <- statics$bathy
 
 #get coastline for plotting
-land <- terra::vect(here::here('shpfiles/gshhg-shp-2.3.7/GSHHS_shp/i/GSHHS_i_L1.shp'))
+land <- terra::vect(here::here(
+  'shpfiles/gshhg-shp-2.3.7/GSHHS_shp/i/GSHHS_i_L1.shp'
+))
 landNE <- terra::crop(land, bathy)
 
 
@@ -1110,43 +1122,45 @@ sourceDF <- data.frame(
 #load in source key
 sources <- read.csv(here::here('SDMs/sources.csv'))
 
-#make reports for each species 
+#make reports for each species
 for (i in 1:nrow(spp.list)) {
   # Extract the current row as a list
   row <- spp.list[i, ]
-  
+
   message(paste("Currently rendering:", row$Common.Name))
-  
+
   # Clean species name for file paths (e.g., "Blue Whale" -> "Blue_Whale")
   clean_name <- row$Name
-  
+
   # Define standard paths
   spp_dir <- here::here('SDMs', clean_name)
-  
+
   #match to metrics
   mrow <- metrics[which(metrics$Common.Name == row$Common.Name), ]
-  
+
   ##get list of variables from guilds
   fList <- feeding[, which(names(feeding) == row$Feeding.Guild)]
   fTab <- varDF[varDF$Short.Name %in% fList, ]
   hList <- habitat[, which(names(habitat) == row$Habitat.Guild)]
   hTab <- varDF[varDF$Short.Name %in% hList, ]
-  
+
   #match to sources
   srow <- sources[which(sources$Common.Name == row$Common.Name), ] #isolate T/F in appropriate row
   srow <- unlist(as.vector(srow[-1]))
   snames <- colnames(sources)[-1][srow] #isolate column names
   sTab <- sourceDF[sourceDF$Short.Name %in% snames, 1] #should be full names of sources
-  
+
   #pull raw weights instead of weights figure
   mm <- mrow[, grepl('.WT', colnames(metrics))]
   mm <- round(mm, digits = 3)
   mm <- replace(mm, is.na(mm), "Model Did\nNot Converge")
   names(mm) <- gsub('.WT', '', names(mm))
-  
+
   # 3. Render the report
   quarto::quarto_render(
-    input = here::here('workflows/READ-EDAB-CVA2.0-Workflows/workflows/SDM_report_template.qmd'),
+    input = here::here(
+      'workflows/READ-EDAB-CVA2.0-Workflows/workflows/SDM_report_template.qmd'
+    ),
     output_file = paste0("SDM_Report_", clean_name, ".pdf"),
     execute_params = list(
       species_name = row$Common.Name,
@@ -1159,46 +1173,42 @@ for (i in 1:nrow(spp.list)) {
       n_pres = mrow$N.PRESENCE,
       n_abs = mrow$N.ABSENCE,
       # Assuming your PDFs follow a naming convention:
-      imp_plot_pdf = 
-        here::here(spp_dir, 'figures',
-        paste0('/variable_importance_radars_',
-        release,
-        '.pdf'
-      )),
-      results_pdf = 
-        here::here(spp_dir, 'figures',
-        paste0('/mean_SDM_hindcast_',
-        release,
-        '.pdf'
-      )),
-      resid_hist = 
-        here::here(spp_dir, 'figures',
-        paste0('/histogram_residuals_',
-        release,
-        '.pdf'
-      )),
-      resid_map = 
-        here::here(spp_dir, 'figures',
-        paste0('/mean_residuals_',
-        release,
-        '.pdf'
-      ))
+      imp_plot_pdf = here::here(
+        spp_dir,
+        'figures',
+        paste0('/variable_importance_radars_', release, '.pdf')
+      ),
+      results_pdf = here::here(
+        spp_dir,
+        'figures',
+        paste0('/mean_SDM_hindcast_', release, '.pdf')
+      ),
+      resid_hist = here::here(
+        spp_dir,
+        'figures',
+        paste0('/histogram_residuals_', release, '.pdf')
+      ),
+      resid_map = here::here(
+        spp_dir,
+        'figures',
+        paste0('/mean_residuals_', release, '.pdf')
+      )
     )
   )
-  
+
   #move to final folder
   # Determine where Quarto actually saved the file
   rendered_file <- here::here(
     dirname(template),
     paste0("SDM_Report_", clean_name, ".pdf")
   )
-  
+
   # Define your intended destination
   final_destination <- here::here(
     'SDMs/Reports',
     paste0("SDM_Report_", clean_name, ".pdf")
   )
-  
+
   # Move to final folder
   file.rename(
     from = rendered_file,
@@ -1264,13 +1274,18 @@ species.data.list <- split(modConf, modConf$Species)
 species.conf <- lapply(species.data.list, calculate_model_confidence)
 speciesMC <- do.call(rbind, species.conf)
 speciesMC$Species <- rownames(speciesMC)
-write.csv(speciesMC, file = here::here('SDMs/ConfidenceScores/Preliminary/mean_sd_scores.csv'))
+write.csv(
+  speciesMC,
+  file = here::here('SDMs/ConfidenceScores/Preliminary/mean_sd_scores.csv')
+)
 
 #speciesMC <- speciesMC[-which(is.nan(speciesMC$meanConfidence)),]
 
 #make histograms
 pdf(
-  file = here::here('SDMs/ConfidenceScores/Preliminary/preliminary_histograms.pdf'),
+  file = here::here(
+    'SDMs/ConfidenceScores/Preliminary/preliminary_histograms.pdf'
+  ),
   height = 11,
   width = 8
 )
@@ -1310,7 +1325,10 @@ for (x in 1:nrow(speciesMC)) {
   spDF <- species.data.list[[x]]
 
   png(
-    file = here::here('SDMs/ConfidenceScores/Preliminary/histograms', paste0(sp, '.png')),
+    file = here::here(
+      'SDMs/ConfidenceScores/Preliminary/histograms',
+      paste0(sp, '.png')
+    ),
     height = 6,
     width = 6,
     units = 'in',
@@ -1384,7 +1402,10 @@ species.data.list <- split(modConf, modConf$Species)
 species.conf <- lapply(species.data.list, calculate_model_confidence)
 speciesMC <- do.call(rbind, species.conf)
 speciesMC$Species <- rownames(speciesMC)
-write.csv(speciesMC, file = here::here('SDMs/ConfidenceScores/Final/mean_sd_scores.csv'))
+write.csv(
+  speciesMC,
+  file = here::here('SDMs/ConfidenceScores/Final/mean_sd_scores.csv')
+)
 
 #speciesMC <- speciesMC[-which(is.nan(speciesMC$meanConfidence)),]
 
@@ -1430,7 +1451,10 @@ for (x in 1:nrow(speciesMC)) {
   spDF <- species.data.list[[x]]
 
   png(
-    file = here::here('SDMs/ConfidenceScores/Final/histograms', paste0(sp, '.png')),
+    file = here::here(
+      'SDMs/ConfidenceScores/Final/histograms',
+      paste0(sp, '.png')
+    ),
     height = 6,
     width = 6,
     units = 'in',

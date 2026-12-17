@@ -467,7 +467,9 @@ stat_areas <- terra::vect(here::here(
 
 #get species/stocks/polygons lists
 #NEFMC list
-nefmc <- read.csv(here::here("shpfiles/species_stock_areas/NEFMC_species_stock_assessment_areas.csv"))
+nefmc <- read.csv(here::here(
+  "shpfiles/species_stock_areas/NEFMC_species_stock_assessment_areas.csv"
+))
 #fix some names to match spp.list since that is what the directories are based out of
 nefmc$COMMON_NAME <- replace(
   nefmc$COMMON_NAME,
@@ -508,18 +510,24 @@ nefmc <- nefmc[-which(nefmc$COMMON_NAME == 'Black seabass'), ]
 nefmc$Name <- gsub(' ', '', nefmc$COMMON_NAME)
 
 #Black Sea Bass from MAFMC
-bsb <- read.csv(here::here("shpfiles/species_stock_areas/BSB_Assessment_StockAreas.csv"))
+bsb <- read.csv(here::here(
+  "shpfiles/species_stock_areas/BSB_Assessment_StockAreas.csv"
+))
 #add/rename columns to bsb to match nefmc
 bsb$Name <- 'Blackseabass'
 bsb$AREA <- bsb$STOCK_AREA
 bsb$ASSESSMENT_STOCK_AREA <- bsb$STOCK_ABBREV
 
 ##tautog and lobsters from ASFMC
-tautog <- read.csv(here::here("shpfiles/species_stock_areas/CAMS stat areas tautog.csv"))
+tautog <- read.csv(here::here(
+  "shpfiles/species_stock_areas/CAMS stat areas tautog.csv"
+))
 tautog$ASSESSMENT_STOCK_AREA <- tautog$SPECIES_ESTIMATION_REGION
 tautog$Name <- 'Tautog'
 
-lob <- read.csv(here::here("shpfiles/species_stock_areas/LengthWtByStatArea_Lobster.csv"))
+lob <- read.csv(here::here(
+  "shpfiles/species_stock_areas/LengthWtByStatArea_Lobster.csv"
+))
 lob$AREA <- lob$Statarea
 lob$Name <- "AmericanLobster"
 lob$ASSESSMENT_STOCK_AREA <- lob$Stocks

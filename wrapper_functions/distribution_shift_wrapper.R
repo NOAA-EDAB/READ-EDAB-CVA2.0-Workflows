@@ -1,5 +1,5 @@
-#' @title Calculate and Plot Distribution Shifts 
-#' @description A wrapper function for \code{calculate_distribution_shift}, \code{plot_distribution_shifts}, and \code{plot_distribution_shift_drivers}. This calculates distribution shifts across monthly, annual, and 5-year timeframes. 
+#' @title Calculate and Plot Distribution Shifts
+#' @description A wrapper function for \code{calculate_distribution_shift}, \code{plot_distribution_shifts}, and \code{plot_distribution_shift_drivers}. This calculates distribution shifts across monthly, annual, and 5-year timeframes.
 
 #' @param spp Species name to pull correct data
 #' @param model Component model name. One of the following: gam, maxent, brt, sdmtmb, ensemble
@@ -29,7 +29,8 @@ distribution_shifts_wrapper <- function(
 
   #load in rasters
   hindcast <- terra::rast(
-      here::here('SDMs',
+    here::here(
+      'SDMs',
       spp,
       'output_rasters',
       paste0(
@@ -45,7 +46,8 @@ distribution_shifts_wrapper <- function(
   )
 
   forecast <- terra::rast(
-      here::here('SDMs',
+    here::here(
+      'SDMs',
       spp,
       'output_rasters',
       paste0(
@@ -64,8 +66,8 @@ distribution_shifts_wrapper <- function(
   #calculate dynamics on raw timeseries - we only need metrics from this one
   hind_dyn <- calculate_distribution_shift(
     hindcast,
-    poly_dir = 
-      here::here('AdditionalMetrics/DistributionChange',
+    poly_dir = here::here(
+      'AdditionalMetrics/DistributionChange',
       spp,
       'monthly_polys',
       'hindcast'
@@ -73,8 +75,8 @@ distribution_shifts_wrapper <- function(
   )
   fore_dyn <- calculate_distribution_shift(
     forecast,
-    poly_dir = 
-      here::here('AdditionalMetrics/DistributionChange',
+    poly_dir = here::here(
+      'AdditionalMetrics/DistributionChange',
       spp,
       'monthly_polys',
       'forecast'
@@ -117,8 +119,8 @@ distribution_shifts_wrapper <- function(
 
   hind_annual_dyn <- calculate_distribution_shift(
     hind_annual,
-    poly_dir = 
-      here::here('AdditionalMetrics/DistributionChange',
+    poly_dir = here::here(
+      'AdditionalMetrics/DistributionChange',
       spp,
       'annual_avgs',
       'hindcast'
@@ -126,8 +128,8 @@ distribution_shifts_wrapper <- function(
   )
   fore_annual_dyn <- calculate_distribution_shift(
     fore_annual,
-    poly_dir = 
-      here::here('AdditionalMetrics/DistributionChange',
+    poly_dir = here::here(
+      'AdditionalMetrics/DistributionChange',
       spp,
       'annual_avgs',
       'forecast'
@@ -175,8 +177,8 @@ distribution_shifts_wrapper <- function(
   fives <- c(hind_first5, hind_last5, fore_last5)
   fives_dyn <- calculate_distribution_shift(
     fives,
-    poly_dir = 
-      here::here('AdditionalMetrics/DistributionChange',
+    poly_dir = here::here(
+      'AdditionalMetrics/DistributionChange',
       spp,
       'five_year_avgs'
     )
@@ -197,8 +199,8 @@ distribution_shifts_wrapper <- function(
 
   #generate static plots
   plot_distribution_shifts(
-    plot_name = 
-      here::here('AdditionalMetrics/DistributionChange',
+    plot_name = here::here(
+      'AdditionalMetrics/DistributionChange',
       spp,
       paste(
         'distribution_shifts_static',
@@ -220,8 +222,8 @@ distribution_shifts_wrapper <- function(
 
   #make gifs
   plot_distribution_shift_drivers(
-    plot_name = 
-      here::here('AdditionalMetrics/DistributionChange',
+    plot_name = here::here(
+      'AdditionalMetrics/DistributionChange',
       spp,
       paste0(
         'distribution_shift_drivers',

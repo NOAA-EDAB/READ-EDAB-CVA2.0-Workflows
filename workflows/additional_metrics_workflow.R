@@ -18,7 +18,11 @@ setwd(
 )
 
 #create combined data.frame
-flist <- dir(here::here('AdditionalMetrics/Directionality/raw_csvs'), pattern = '.csv', full.names = T)
+flist <- dir(
+  here::here('AdditionalMetrics/Directionality/raw_csvs'),
+  pattern = '.csv',
+  full.names = T
+)
 scorers <- sub(".*/NECVA2.0_Directional_Scores_(.*)\\.csv$", "\\1", flist)
 direct <- NULL
 #this presumes a similar set up and naming scheme to the model confidence spreadsheets
@@ -32,7 +36,12 @@ for (x in 1:length(flist)) {
   #append to data.frame
   direct <- rbind(direct, f)
 }
-write.csv(direct, file = here::here('AdditionalMetrics/Directionality/raw_csvs/combined_directional_scores.csv')) #save for prosperity (the above should be quick but just in case)
+write.csv(
+  direct,
+  file = here::here(
+    'AdditionalMetrics/Directionality/raw_csvs/combined_directional_scores.csv'
+  )
+) #save for prosperity (the above should be quick but just in case)
 
 #now we calculate metric similar to sensitivity
 species.data.list <- split(direct, direct$Species)
@@ -56,7 +65,10 @@ direct.certainty <- mapply(
 )
 directDF <- as.data.frame(do.call(rbind, direct.certainty))
 directDF$Certainty <- as.numeric(directDF$Certainty)
-write.csv(directDF, here::here('AdditionalMetrics/Directionality/directional_effect_scores.csv')) #save results
+write.csv(
+  directDF,
+  here::here('AdditionalMetrics/Directionality/directional_effect_scores.csv')
+) #save results
 
 
 ##############################
@@ -188,27 +200,35 @@ norm_forecast <- vector(
 )
 for (x in 1:length(forecast.list$Short.Name)) {
   raw <- terra::rast(
-      here::here('SDMs/Data/MOM6',
-         paste0( 'raw_MOM6_',
-      forecast.list$Short.Name[x],
-      '_forecast_r20250925_i202501_global.tif'
-    )
-  ))
-  hind_avg <- readRDS(
-      here::here('SDMs/Data/MOM6',
-      paste0('avg_',
-      forecast.list$Short.Name[x],
-      '_hindcast_r20250715_masked_global.rds'
+    here::here(
+      'SDMs/Data/MOM6',
+      paste0(
+        'raw_MOM6_',
+        forecast.list$Short.Name[x],
+        '_forecast_r20250925_i202501_global.tif'
+      )
     )
   )
+  hind_avg <- readRDS(
+    here::here(
+      'SDMs/Data/MOM6',
+      paste0(
+        'avg_',
+        forecast.list$Short.Name[x],
+        '_hindcast_r20250715_masked_global.rds'
+      )
+    )
   )
   hind_sd <- readRDS(
-      here::here('SDMs/Data/MOM6',
-      paste0('sd_',
-      forecast.list$Short.Name[x],
-      '_hindcast_r20250715_masked_global.rds'
+    here::here(
+      'SDMs/Data/MOM6',
+      paste0(
+        'sd_',
+        forecast.list$Short.Name[x],
+        '_hindcast_r20250715_masked_global.rds'
+      )
     )
-  ))
+  )
 
   norm <- normalize_model_data(
     raw = raw,
@@ -218,12 +238,14 @@ for (x in 1:length(forecast.list$Short.Name)) {
   )
   terra::writeRaster(
     norm,
-    filename = 
-      here::here('SDMs/Data/MOM6',
-      paste0('norm_',
-      forecast.list$Short.Name[x],
-      '_forecast_r20250925_i202501_hindcast_r20250715_global.tif'
-    )),
+    filename = here::here(
+      'SDMs/Data/MOM6',
+      paste0(
+        'norm_',
+        forecast.list$Short.Name[x],
+        '_forecast_r20250925_i202501_hindcast_r20250715_global.tif'
+      )
+    ),
     overwrite = T
   )
   #add to big list to pass to predictions
@@ -291,10 +313,12 @@ for (s in 1:nrow(spp.list)) {
 
   # b. Load in training data for the species
   dfT <- read.csv(
-    here::here("SDMs",
-    spp.list$Name[s],
-    'training_1993_2019_rmcorr_hindcast_r20250715_masked_global.csv'
-  ))
+    here::here(
+      "SDMs",
+      spp.list$Name[s],
+      'training_1993_2019_rmcorr_hindcast_r20250715_masked_global.csv'
+    )
+  )
 
   # 3. Use a character vector for file paths instead of a list for terra objects
   pred_paths <- vector(mode = 'character', length = length(mods))
@@ -302,24 +326,26 @@ for (s in 1:nrow(spp.list)) {
   # c. Predict component models
   for (m in 1:length(mods)) {
     #check to see if model has already been predicted
-    out_path <- 
-      here::here("SDMs",
-      spp.list$Name[s],
-      'output_rasters',
-      paste0(mods[m], '_forecast_r20250925_i202501.tif')
-    )
+    out_path <-
+      here::here(
+        "SDMs",
+        spp.list$Name[s],
+        'output_rasters',
+        paste0(mods[m], '_forecast_r20250925_i202501.tif')
+      )
 
     #  if(!file.exists(out_path)){#if the file doesn't exist, make it
     # FIX: Use readRDS() for .rds files, not load()
-    mod_path <- 
-      here::here("SDMs",
-      spp.list$Name[s],
-      'model_output',
-      'models',
-      paste0(mods[m], '.rds')
-    )
+    mod_path <-
+      here::here(
+        "SDMs",
+        spp.list$Name[s],
+        'model_output',
+        'models',
+        paste0(mods[m], '.rds')
+      )
     if (file.exists(mod_path)) {
-     mod <- readRDS(mod_path) #mod
+      mod <- readRDS(mod_path) #mod
 
       p <- make_sdm_predictions(
         mod = mod,
@@ -353,13 +379,9 @@ for (s in 1:nrow(spp.list)) {
 
   # d. Now predict ensemble
   # FIX: Assigning weights via load() returns a character string. Use readRDS() instead.
-  weights_path <- 
-    here::here("SDMs",
-    spp.list$Name[s],
-    'model_output',
-    'ensemble_weights.rds'
-  )
- weights <- readRDS(weights_path) #weights
+  weights_path <-
+    here::here("SDMs", spp.list$Name[s], 'model_output', 'ensemble_weights.rds')
+  weights <- readRDS(weights_path) #weights
   #mods as provided means that the model outputs in preds will be in the same order as they are in weights so no need to reorder
 
   # 6. Re-load the rasters directly from disk for the ensemble.
@@ -380,12 +402,13 @@ for (s in 1:nrow(spp.list)) {
   )
 
   # Save ensemble
-  ens_path <- 
-    here::here("SDMs",
-    spp.list$Name[s],
-    'output_rasters',
-    'ENSEMBLE_forecast_r20250925_i202501.tif'
-  )
+  ens_path <-
+    here::here(
+      "SDMs",
+      spp.list$Name[s],
+      'output_rasters',
+      'ENSEMBLE_forecast_r20250925_i202501.tif'
+    )
   terra::writeRaster(ens, file = ens_path, overwrite = TRUE)
 
   # Return NULL to prevent foreach from saving massive raster lists into RAM
