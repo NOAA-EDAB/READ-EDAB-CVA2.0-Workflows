@@ -14,6 +14,7 @@
 #' @param mask_bathy TRUE/FALSE indicating whether or not to use bathymetry data as a mask for raw data
 #' @param bathy a spatRaster of bathymetry data. Must be same extent as results from pull_mom6_hindcast/forecast
 #' @param bathy_range a vector containing the minimum and maximum desired bathymetry values
+#' @param force_overwrite TRUE/FALSE designating whether or not to force the function to overwrite the existing file. Overrides skip and sets skip = FALSE. Defaults to FALSE.
 
 #' @return the output from \code{normalize_model_data} - a list whose length is equal to the number of variables supplied, where each item in the list is a spatRaster of data associated with that variable, with the number of layers equal to the number of time steps available. The function also saves the output from each step - see the package website for necessary directory set up.
 
@@ -37,22 +38,21 @@ get_model_data_wrapper <- function(
 
   #check for log directory
   if (
-    !dir.exists(file.path(
-      here::here("SDMs"),
+    !dir.exists(
+      here::here("SDMs",
       'logs'
     ))
   ) {
     dir.create(
-      file.path(
-        here::here("SDMs"),
+        here::here("SDMs",
         'logs'
       ),
       recursive = TRUE
     )
   }
 
-  log_path <- file.path(
-    here::here("SDMs"),
+  log_path <- 
+    here::here("SDMs",
     'logs',
     paste0('mom6_', source, '.log')
   )
@@ -60,8 +60,8 @@ get_model_data_wrapper <- function(
   logger::log_info("Starting variable: {short_name} using source: {source}")
 
   # Define the raw file path up front to check for its existence
-  raw_filename <- file.path(
-    here::here("SDMs/Data/MOM6"),
+  raw_filename <- 
+    here::here("SDMs/Data/MOM6",
     paste0(
       'raw_MOM6_',
       short_name,
@@ -155,9 +155,9 @@ get_model_data_wrapper <- function(
         r <- raw_data$raw
         terra::writeRaster(
           r,
-          filename = paste0(
-            './Data/MOM6/raw_MOM6_',
-            short_name,
+          filename =
+            here::here('SDMs/Data/MOM6/raw_MOM6_',
+          paste0(short_name,
             '_',
             source,
             '_',
@@ -165,6 +165,7 @@ get_model_data_wrapper <- function(
             init_suffix,
             suffix,
             '_ensembles.tif'
+          )
           ),
           overwrite = TRUE
         )
@@ -172,9 +173,9 @@ get_model_data_wrapper <- function(
         a <- raw_data$average
         terra::writeRaster(
           a,
-          filename = paste0(
+          filename = here::here(
             './Data/MOM6/raw_MOM6_',
-            short_name,
+            paste0(short_name,
             '_',
             source,
             '_',
@@ -182,7 +183,7 @@ get_model_data_wrapper <- function(
             init_suffix,
             suffix,
             '_average.tif'
-          ),
+          )),
           overwrite = TRUE
         )
         logger::log_info("{short_name} raw {source} data saved to disk")
@@ -192,10 +193,12 @@ get_model_data_wrapper <- function(
     )
   }
 
-  ##assume you want to move forward with the average of the ensembles
-  raw_data <- raw_data$average
+  if(source == 'forecast'){
+    ##assume you want to move forward with the average of the ensembles
+    raw_data <- raw_data$average
+  }
 
-  # Step 1.5 - mask raw data if necessary BEFORE saving
+  # Step 1.5 - mask raw data if necessary BEFORE normalizing
   if (mask_bathy) {
     # CRITICAL FIX: Unwrap the bathymetry raster inside the worker
     if (inherits(bathy, "PackedSpatRaster")) {
@@ -221,8 +224,8 @@ get_model_data_wrapper <- function(
   if (spatial_temporal) {
     terra::writeRaster(
       avg_data,
-      filename = file.path(
-        here::here("SDMs/Data/MOM6"),
+      filename = 
+        here::here("SDMs/Data/MOM6",
         paste0(
           'avg_',
           short_name,
@@ -239,8 +242,8 @@ get_model_data_wrapper <- function(
     )
     terra::writeRaster(
       sd_data,
-      filename = file.path(
-        here::here("SDMs/Data/MOM6"),
+      filename = 
+        here::here("SDMs/Data/MOM6",
         paste0(
           'sd_',
           short_name,
@@ -258,8 +261,8 @@ get_model_data_wrapper <- function(
   } else {
     saveRDS(
       avg_data,
-      file = file.path(
-        here::here("SDMs/Data/MOM6"),
+      file = 
+        here::here("SDMs/Data/MOM6",
         paste0(
           'avg_',
           short_name,
@@ -275,8 +278,8 @@ get_model_data_wrapper <- function(
     )
     saveRDS(
       sd_data,
-      file = file.path(
-        here::here("SDMs/Data/MOM6"),
+      file = 
+        here::here("SDMs/Data/MOM6",
         paste0(
           'sd_',
           short_name,
@@ -301,8 +304,8 @@ get_model_data_wrapper <- function(
     spatial_temporal = spatial_temporal
   )
 
-  norm_filename <- file.path(
-    here::here("SDMs/Data/MOM6"),
+  norm_filename <- 
+    here::here("SDMs/Data/MOM6",
     paste0(
       'norm_',
       short_name,

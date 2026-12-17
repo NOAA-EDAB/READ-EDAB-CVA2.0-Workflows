@@ -11,7 +11,7 @@
 
 #' @return \code{save_df_wrapper} returns the range of the data.frame returned by \code{build_fisheries_df}. This should be equal to 0 1 if species is present in dataset, and 0 0 if species is not caught in dataset. This function will also save the resulting data.frame as a csv file in the species' input_csvs folder
 
-save_df_wrapper <- function(
+build_df_wrapper <- function(
   csv_name,
   is_obs,
   grid,
@@ -22,12 +22,12 @@ save_df_wrapper <- function(
 ) {
   # 1. Dynamically route logs to a central file or individual files safely
   # logger handles multiple parallel processes writing to the same file much better than sink
-  log_path <- file.path(here::here("SDMs"), 'logs', 'build_dfs.log')
-  log_appender(appender_file(log_path))
+  log_path <- here::here("SDMs", 'logs', 'build_dfs.log')
+  logger::log_appender(appender_file(log_path))
 
   # Define path where output is saved (saved as a variable to prevent typos and duplication)
-  output_file <- file.path(
-    here::here("SDMs"),
+  output_file <- 
+    here::here("SDMs",
     spp,
     'input_csvs',
     paste0(csv_name, '.csv')
@@ -36,25 +36,25 @@ save_df_wrapper <- function(
   # 2. Check skip / overwrite logic up front
   # If force_overwrite is TRUE, we ignore the skip setting completely
   if (skip && !force_overwrite && file.exists(output_file)) {
-    log_info(
+    logger::log_info(
       "{csv_name} - {spp}: File exists and skip == TRUE. Skipping execution."
     )
     return(NA)
   }
 
   if (force_overwrite && file.exists(output_file)) {
-    log_info(
+    logger::log_info(
       "{csv_name} - {spp}: File exists but force_overwrite == TRUE. Re-running."
     )
   }
 
-  log_info("{csv_name} - {spp}: Beginning processing...")
+  logger::log_info("{csv_name} - {spp}: Beginning processing...")
 
   # 3. Safe Execution Block using tryCatch
   result <- tryCatch(
     {
       # Read the data safely inside the try block
-      data_path <- paste0('./Data/csvs/standardized/', csv_name, '.csv')
+      data_path <- here::here('SDMs/Data/csvs/standardized/', paste0(csv_name, '.csv'))
       if (!file.exists(data_path)) {
         stop(paste("Source CSV missing:", data_path))
       }
@@ -72,14 +72,14 @@ save_df_wrapper <- function(
 
       # Handle the output
       if (is.null(rast)) {
-        log_warn(
+        logger::log_warn(
           "{csv_name} - {spp}: rast is NULL - minimum conditions not met."
         )
         return(NULL)
       } else {
         # Log the range instead of standard printing
         pa_range <- range(rast$pa, na.rm = TRUE)
-        log_info(
+        logger::log_info(
           "{csv_name} - {spp}: Success. PA range: {paste(pa_range, collapse = ' to ')}"
         )
 
@@ -93,7 +93,7 @@ save_df_wrapper <- function(
     error = function(e) {
       # 4. CAPTURE THE CATASTROPHIC ERRORS
       # If build_fisheries_df crashes, this block catches it and logs exactly why
-      log_error("{csv_name} - {spp}: CRASHED with error: {e$message}")
+      logger::log_error("{csv_name} - {spp}: CRASHED with error: {e$message}")
       return(NULL)
     }
   )

@@ -1,17 +1,26 @@
 #' @title Plot SDM Results
-#' @description A wrapper function for \code{plot_sdm} and \code{plot_variable_radars}
+#' @description A wrapper function for \code{plot_sdm}, \code{plot_effort}, and \code{plot_variable_radars}
 #'
 #' @param spp species name. Used to pull correct data and save outputs in species-specific folders.
+#' @param model Model name to plot. One of the following: gam, maxent, brt, sdmtmb, ensemble
 #' @param hindcast_release MOM6 release codes for the (f)orecast and (h)indcasts used. Used to pull correct variable exposures
-#' @param type character string designating what kind of results to plot. Options are 'prob' or 'residuals'
+#' @param type 'hindcast' or 'forecast' to determine which MOM6 data to pull
+#' @param release release code. Must match one of the options in the 'cefi_release' column in provided JSON table
+#' @param init initialization code. Must match one of the options in the 'cefi_init_date' column in provided JSON table. For forecast only
+#' @param spatial_temporal TRUE/FALSE to determine method for normalizing. If TRUE, normalization is spatially and temporally explicit. If FALSE, normalization occurs using averages/standard deviations calculated across space and time
+#' @param mask_bathy TRUE/FALSE indicating whether or not to use bathymetry data as a mask for raw data
+#' @param rm_corr TRUE/FALSE indicating whether or not correlated environmental covariates were removed. Helps to pull correct training/test dataframes
+#' @param training_years vector with length equal to 2, indicating the maximum and minimum years that identify the desired training datasets
+#' @param component_models Component model names to use in the ensemble. must match the names of files in the evaluations folder. Used to pull tthet correct model variable importances for the variable importance radar plots 
+#' @param var_names variable names to include in variable importance radar plots. must match column names in the training dataset
 #' @param coastline shapefile used to plot land in model prediction plots
 #' @param bathymetry spatRaster file of bathymetry data; used to plot bathymetry in stock boundary plots
 #'
-#' @return no returns; figures saved in desired folder
+#' @return no returns; figures saved in desired folder. See spatialcva package for details. 
 #'
 plot_sdm_wrapper <- function(
   spp,
-  model,
+  models,
   type = 'hindcast',
   release,
   init = NULL,
@@ -32,19 +41,19 @@ plot_sdm_wrapper <- function(
   #### load in data
 
   #load stocks if available
-  if (file.exists(paste0('../shpfiles/species_stock_areas/', spp, '.shp'))) {
-    stocks <- terra::vect(paste0(
-      '../shpfiles/species_stock_areas/',
-      spp,
+  if (file.exists(here::here('shpfiles/species_stock_areas/', paste0(spp, '.shp')))) {
+    stocks <- terra::vect(
+      here::here('shpfiles/species_stock_areas/',
+      paste0(spp,
       '.shp'
-    ))
+    )))
   } else {
     stocks <- NULL
   }
 
   #load maps
-  abund <- terra::rast(file.path(
-    here::here("SDMs"),
+  abund <- terra::rast(
+    here::here("SDMs",
     spp,
     'output_rasters',
     paste0(
@@ -74,9 +83,8 @@ plot_sdm_wrapper <- function(
     bathymetry = bathymetry,
     panel_names = month.abb,
     type = 'model',
-    fig_name = paste0(
-      file.path(
-        here::here("SDMs"),
+    fig_name = 
+        here::here("SDMs",
         spp,
         'figures',
         paste0(
@@ -90,7 +98,6 @@ plot_sdm_wrapper <- function(
         )
       )
     )
-  )
 
   #avg ensemble HSM annually
   avgHSM <- terra::tapp(
@@ -109,9 +116,8 @@ plot_sdm_wrapper <- function(
     bathymetry = bathymetry,
     panel_names = 1993:2023,
     type = 'model',
-    fig_name = paste0(
-      file.path(
-        here::here("SDMs"),
+    fig_name = 
+        here::here("SDMs",
         spp,
         'figures',
         paste0(
@@ -125,7 +131,7 @@ plot_sdm_wrapper <- function(
         )
       )
     )
-  )
+  
   #by decade
   plot_sdms(
     sdm = avgHSM[[1:10]],
@@ -134,9 +140,8 @@ plot_sdm_wrapper <- function(
     bathymetry = bathymetry,
     panel_names = 1993:2002,
     type = 'model',
-    fig_name = paste0(
-      file.path(
-        here::here("SDMs"),
+    fig_name = 
+        here::here("SDMs",
         spp,
         "figures",
         paste0(
@@ -150,7 +155,6 @@ plot_sdm_wrapper <- function(
         )
       )
     )
-  )
 
   plot_sdms(
     sdm = avgHSM[[11:20]],
@@ -159,9 +163,8 @@ plot_sdm_wrapper <- function(
     bathymetry = bathymetry,
     panel_names = 2003:2012,
     type = 'model',
-    fig_name = paste0(
-      file.path(
-        here::here("SDMs"),
+    fig_name = 
+        here::here("SDMs",
         spp,
         "figures",
         paste0(
@@ -175,7 +178,6 @@ plot_sdm_wrapper <- function(
         )
       )
     )
-  )
 
   plot_sdms(
     sdm = avgHSM[[21:31]],
@@ -184,9 +186,8 @@ plot_sdm_wrapper <- function(
     bathymetry = bathymetry,
     panel_names = 2013:2023,
     type = 'model',
-    fig_name = paste0(
-      file.path(
-        here::here("SDMs"),
+    fig_name = 
+        here::here("SDMs",
         spp,
         "figures",
         paste0(
@@ -200,12 +201,11 @@ plot_sdm_wrapper <- function(
         )
       )
     )
-  )
 
   #### 2 plot residuals
   #load observations
-  obs <- utils::read.csv(file.path(
-    here::here("SDMs"),
+  obs <- utils::read.csv(
+    here::here("SDMs",
     spp,
     paste0(
       'fisheries_environment',
@@ -230,9 +230,8 @@ plot_sdm_wrapper <- function(
     coastline = coastline,
     bathymetry = bathymetry,
     type = 'residuals',
-    fig_name = paste0(
-      file.path(
-        here::here("SDMs"),
+    fig_name = 
+        here::here("SDMs",
         spp,
         'figures',
         paste0(
@@ -243,11 +242,9 @@ plot_sdm_wrapper <- function(
           '_',
           release
         )
-      )
-    ),
-    hist_name = paste0(
-      file.path(
-        here::here("SDMs"),
+      ),
+    hist_name =
+        here::here("SDMs",
         spp,
         'figures',
         paste0(
@@ -260,11 +257,10 @@ plot_sdm_wrapper <- function(
         )
       )
     )
-  )
 
   ####3 Plot Variable Importance
-  training_name <- file.path(
-    here::here('SDMs'),
+  training_name <- 
+    here::here('SDMs',
     spp,
     paste0(
       'training_',
@@ -286,20 +282,20 @@ plot_sdm_wrapper <- function(
   #normalized variable importance
   #read in variable importance outputs & create list
   flist <- dir(
-    file.path(here::here('SDMs'), spp, 'model_output/importance'),
+    here::here('SDMs', spp, 'model_output/importance'),
     full.names = T,
     pattern = 'rds'
   )
   imp_list <- vector(mode = 'list', length = length(flist))
   for (x in 1:length(flist)) {
-    load(flist[x])
+    imp <- readRDS(flist[x])
     imp_list[[x]] <- imp
   }
   names(imp_list) <- gsub(
     '.rds',
     '',
     dir(
-      file.path(here::here('SDMs'), spp, 'model_output/importance'),
+      here::here('SDMs', spp, 'model_output/importance'),
       full.names = F,
       pattern = 'rds'
     )
@@ -307,7 +303,7 @@ plot_sdm_wrapper <- function(
 
   imp_list <- imp_list[names(imp_list) %in% toupper(component_models)]
 
-  load(file.path(here::here('SDMs'), spp, 'model_output/ensemble_weights.rds')) #weights
+  weights <- readRDS(here::here('SDMs', spp, 'model_output/ensemble_weights.rds')) #weights
 
   #pull variable names from mapexp
   dyn_vars <- names(dfT)[names(dfT) %in% var_names]
@@ -322,8 +318,7 @@ plot_sdm_wrapper <- function(
   #save
   saveRDS(
     var_imp,
-    file.path(
-      here::here('SDMs'),
+      here::here('SDMs',
       spp,
       'model_output',
       'normalized_variable_importance.rds'
@@ -332,14 +327,12 @@ plot_sdm_wrapper <- function(
 
   plot_variable_radars(
     variable_importance = var_imp,
-    fig_name = paste0(
-      file.path(here::here('SDMs'), spp, 'figures'),
+    fig_name = here::here('SDMs', spp, 'figures'),
       paste0(
         '/variable_importance_',
         release
       )
     )
-  )
 
   ##make effort plot
   #load in data
@@ -363,12 +356,10 @@ plot_sdm_wrapper <- function(
     pa_col = 'pa',
     years = 1993:2023,
     months = 1:12,
-    fig_name = paste0(
-      file.path(here::here('SDMs'), spp, 'figures'),
+    fig_name = here::here('SDMs', spp, 'figures'),
       paste0(
         '/effort_grid_',
         release
       )
     )
-  )
 }

@@ -1,8 +1,8 @@
 #' @title Build, Get Important Variables for, Predict, and Evaluate Component Models
 #' @description This is a wrapper function for \code{build_sdm}, \code{calculate_sdm_variable_importance}, \code{make_sdm_predictions}, and \code{calculate_sdm_auc}. This function produces log files and has skip functionality to assist in running multiple species in parallel.
 
-#' @param spp Species name to add to log files and save data to correct directory (see vignette for recommended directory set up)
-#' @param model Component model name. One of the following: gam, maxent, rf, brt, sdmtmb
+#' @param spp Species name to add to log files and save data to correct directory (see package website for recommended directory set up)
+#' @param model Component model name. One of the following: gam, maxent, brt, sdmtmb
 #' @param training_years,test_years vectors with lengths equal to 2, indicating the maximum and minimum years that identify the desired training and test datasets
 #' @param all_years vectors with lengths equal to 2, indicating the maximum and minimum years that will be used in training, testing, and future predictions. Used to build 'sdmtmb' models and passed to \code{build_sdm] via the \code{year_range} argument
 #' @param dyn_names a vector of shorthand names for variable to help isolate desired environmental data
@@ -13,7 +13,7 @@
 #' @param static_variables a WRAPPED spatRaster containing static variables such as bathymetry. Each layer should be named.
 #' @param skip TRUE/FALSE indicating whether to skip creating the raster file if file already exists
 
-#' @return returns the AUC of the produced model. Outputs from the subsequent functions called within are saved within specific directories. See the vignette for recommended directory set up.
+#' @return returns the AUC of the produced model. Outputs from the subsequent functions called within are saved within specific directories. See the spatialcva package website for recommended directory set up.
 
 component_sdms_wrapper <- function(
   spp,
@@ -41,20 +41,20 @@ component_sdms_wrapper <- function(
       corr_suffix <- if (rm_corr) "rmcorr" else ""
 
       # Define standard paths
-      spp_dir <- file.path(here::here("SDMs"), spp)
-      model_path <- file.path(
+      spp_dir <- here::here("SDMs", spp)
+      model_path <- here::here(
         spp_dir,
         'model_output',
         'models',
         paste0(toupper(model), '.rds')
       )
-      importance_path <- file.path(
+      importance_path <- here::here(
         spp_dir,
         'model_output',
         'importance',
         paste0(toupper(model), '.rds')
       )
-      predictions_path <- file.path(
+      predictions_path <- here::here(
         spp_dir,
         'output_rasters',
         paste0(
@@ -67,7 +67,7 @@ component_sdms_wrapper <- function(
           '.tif'
         )
       )
-      evaluation_path <- file.path(
+      evaluation_path <- here::here(
         spp_dir,
         'model_output',
         'eval_metrics',
@@ -76,12 +76,12 @@ component_sdms_wrapper <- function(
 
       # Set up logger
       log_file <- file.path(here::here("SDMs"), 'logs', paste0(model, '.log'))
-      log_appender(appender_file(log_file))
+      logger::log_appender(appender_file(log_file))
 
-      log_info("Processing species: {spp} for model type: {model}")
+      logger::log_info("Processing species: {spp} for model type: {model}")
 
       # Load training data
-      training_name <- file.path(
+      training_name <- here::here(
         spp_dir,
         paste0(
           'training_',
@@ -98,7 +98,7 @@ component_sdms_wrapper <- function(
           '.csv'
         )
       )
-      test_name <- file.path(
+      test_name <- here::here(
         spp_dir,
         paste0(
           'test_',
@@ -117,7 +117,7 @@ component_sdms_wrapper <- function(
       )
 
       if (!file.exists(training_name) | !file.exists(test_name)) {
-        log_error("Data file missing for species: {spp}.")
+        logger::log_error("Data file missing for species: {spp}.")
         return(NULL) # Exit function gracefully
       }
 
@@ -138,12 +138,12 @@ component_sdms_wrapper <- function(
       model_exists <- file.exists(model_path)
 
       if (skip && model_exists) {
-        log_warn(
+        logger::log_warn(
           "Model file already exists for {spp}. Skipping model generation."
         )
         load(model_path)
       } else {
-        log_info("Building SDM model for {spp}...")
+        logger::log_info("Building SDM model for {spp}...")
 
         mod <- tryCatch(
           {
@@ -159,7 +159,7 @@ component_sdms_wrapper <- function(
             )
           },
           error = function(e) {
-            log_error("Failed to build model for {spp}: {e$message}")
+            logger::log_error("Failed to build model for {spp}: {e$message}")
             return(NULL)
           }
         )
@@ -169,8 +169,8 @@ component_sdms_wrapper <- function(
           return(NULL)
         }
 
-        save(mod, file = model_path)
-        log_info("Model successfully saved to {model_path}")
+        saveRDS(mod, file = model_path)
+        logger::log_info("Model successfully saved to {model_path}")
       }
 
       # ==========================================================
@@ -179,11 +179,11 @@ component_sdms_wrapper <- function(
       importance_exists <- file.exists(importance_path)
 
       if (skip && importance_exists) {
-        log_warn(
+        logger::log_warn(
           "Variable importance file already exists for {spp}. Skipping calculation."
         )
       } else {
-        log_info("Calculating variable importance for {spp}...")
+        logger::log_info("Calculating variable importance for {spp}...")
 
         if (!exists("mod")) {
           load(model_path)
@@ -203,7 +203,7 @@ component_sdms_wrapper <- function(
             )
           },
           error = function(e) {
-            log_error(
+            logger::log_error(
               "Failed to calculate variable importance for {spp}: {e$message}"
             )
             return(NULL)
@@ -214,8 +214,8 @@ component_sdms_wrapper <- function(
           return(NULL)
         }
 
-        save(imp, file = importance_path)
-        log_info("Variable importance successfully saved to {importance_path}")
+        saveRDS(imp, file = importance_path)
+        logger::log_info("Variable importance successfully saved to {importance_path}")
       }
 
       # ==========================================================
@@ -224,11 +224,11 @@ component_sdms_wrapper <- function(
       predictions_exists <- file.exists(predictions_path)
 
       if (skip && predictions_exists) {
-        log_warn(
+        logger::log_warn(
           "{model} predictions already exist for {spp}. Skipping calculation."
         )
       } else {
-        log_info("Predicting {model} for {spp}...")
+        logger::log_info("Predicting {model} for {spp}...")
 
         if (!exists("mod")) {
           load(model_path)
@@ -236,8 +236,9 @@ component_sdms_wrapper <- function(
 
         env_rasters <- vector(mode = 'list', length = length(d_names))
         for (x in seq_along(d_names)) {
-          raster_path <- paste0(
-            './Data/MOM6/norm_',
+          raster_path <- 
+            here::here('SDMs/Data/MOM6', 
+            paste0('norm_',
             d_names[x],
             '_hindcast_',
             release,
@@ -245,9 +246,9 @@ component_sdms_wrapper <- function(
             bathy_suffix,
             suffix,
             '.tif'
-          )
+          ) )
           if (!file.exists(raster_path)) {
-            log_error("Missing upstream raster for {spp}: {raster_path}")
+            logger::log_error("Missing upstream raster for {spp}: {raster_path}")
             return(NULL)
           }
           env_rasters[[x]] <- terra::rast(raster_path)
@@ -269,7 +270,7 @@ component_sdms_wrapper <- function(
             )
           },
           error = function(e) {
-            log_error("Failed to predict {model} for {spp}: {e$message}")
+           logger::log_error("Failed to predict {model} for {spp}: {e$message}")
             return(NULL)
           }
         )
@@ -279,7 +280,7 @@ component_sdms_wrapper <- function(
         }
 
         terra::writeRaster(preds, file = predictions_path, overwrite = TRUE)
-        log_info(
+        logger::log_info(
           "{model} predictions for {spp} successfully saved to {predictions_path}"
         )
       }
@@ -290,12 +291,12 @@ component_sdms_wrapper <- function(
       evaluation_exists <- file.exists(evaluation_path)
 
       if (skip && evaluation_exists) {
-        log_warn(
+        logger::log_warn(
           "{model} has already been evaluated for {spp}. Skipping calculation."
         )
         if (!exists("ev")) load(evaluation_path)
       } else {
-        log_info("Evaluating {model} for {spp}...")
+        logger::log_info("Evaluating {model} for {spp}...")
 
         if (!exists("preds")) {
           preds <- terra::rast(predictions_path)
@@ -313,7 +314,7 @@ component_sdms_wrapper <- function(
             )
           },
           error = function(e) {
-            log_error("Failed to evaluate {model} for {spp}: {e$message}")
+            logger::log_error("Failed to evaluate {model} for {spp}: {e$message}")
             return(NULL)
           }
         )
@@ -322,8 +323,8 @@ component_sdms_wrapper <- function(
           return(NULL)
         }
 
-        save(ev, file = evaluation_path)
-        log_info(
+        saveRDS(ev, file = evaluation_path)
+        logger::log_info(
           "{model} evaluation for {spp} successfully saved to {evaluation_path}"
         )
       }
@@ -332,7 +333,7 @@ component_sdms_wrapper <- function(
     },
     error = function(e) {
       # Catches any unexpected base R errors not caught inside individual steps
-      log_error("Unexpected error in wrapper for {spp}: {e$message}")
+      logger::log_error("Unexpected error in wrapper for {spp}: {e$message}")
       return(NULL)
     }
   )
