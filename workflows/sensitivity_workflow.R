@@ -254,26 +254,25 @@ for (x in 1:length(unique(sensitivityDF$Species))) {
 
   if (!is.na(fname)) {
     #load a exposure raster to use as a template
-    template <- terra::rast(paste0(
-      file.path(
-        here::here('Exposure'),
+    template <- terra::rast(
+        here::here('Exposure',
         fname,
         'Data',
         'total_exposure_map_all_var_r20250925_i202501_r20250715_20142023.tif'
       )
-    ))
+    )
 
     #load stocks if available
     if (
-      file.exists(here::here(paste0(
+      file.exists(here::here(
         'shpfiles/species_stock_areas/',
-        gsub(" ", '', unique(sensitivityDF$Species)[x]),
+        paste0(gsub(" ", '', unique(sensitivityDF$Species)[x]),
         '.shp'
       )))
     ) {
-      stocks <- terra::vect(here::here(paste0(
+      stocks <- terra::vect(here::here(
         'shpfiles/species_stock_areas/',
-        gsub(" ", '', unique(sensitivityDF$Species)[x]),
+        paste0(gsub(" ", '', unique(sensitivityDF$Species)[x]),
         '.shp'
       )))
     } else {
@@ -295,17 +294,17 @@ for (x in 1:length(unique(sensitivityDF$Species))) {
 
     #load stocks if available
     if (
-      file.exists(paste0(
-        '../shpfiles/species_stock_areas/',
-        gsub(' ', '', unique(sensitivityDF$Species)[x]),
+      file.exists(
+        here::here('shpfiles/species_stock_areas/',
+        paste0(gsub(' ', '', unique(sensitivityDF$Species)[x]),
         '.shp'
       ))
-    ) {
-      stocks <- terra::vect(paste0(
-        '../shpfiles/species_stock_areas/',
-        gsub(' ', '', unique(sensitivityDF$Species)[x]),
+    )) {
+      stocks <- terra::vect(
+        here::here('shpfiles/species_stock_areas/',
+        paste0(gsub(' ', '', unique(sensitivityDF$Species)[x]),
         '.shp'
-      ))
+      )))
     } else {
       stocks <- NULL
     }
@@ -325,8 +324,8 @@ for (x in 1:length(unique(sensitivityDF$Species))) {
 
     terra::writeRaster(
       x = srast,
-      filename = paste0(
-        here::here('Sensitivity/Final/rasters'),
+      filename = 
+        here::here('Sensitivity/Final/rasters',
         paste0(
           '/',
           gsub(" ", '', unique(sensitivityDF$Species)[x]),
@@ -400,8 +399,8 @@ sensitivityDF$Species <- replace(
 
 for (x in 1:length(unique(sensitivityDF$Species))) {
   #load it in
-  srast <- terra::rast(paste0(
-    here::here('Sensitivity/Final/rasters'),
+  srast <- terra::rast(
+    here::here('Sensitivity/Final/rasters',
     paste0(
       '/',
       gsub(" ", '', unique(sensitivityDF$Species)[x]),
@@ -412,15 +411,15 @@ for (x in 1:length(unique(sensitivityDF$Species))) {
 
   #load stocks if available
   if (
-    file.exists(here::here(paste0(
+    file.exists(here::here(
       'shpfiles/species_stock_areas/',
-      gsub(" ", '', unique(sensitivityDF$Species)[x]),
+      paste0(gsub(" ", '', unique(sensitivityDF$Species)[x]),
       '.shp'
     )))
   ) {
-    stocks <- terra::vect(here::here(paste0(
+    stocks <- terra::vect(here::here(
       'shpfiles/species_stock_areas/',
-      gsub(" ", '', unique(sensitivityDF$Species)[x]),
+      paste0(gsub(" ", '', unique(sensitivityDF$Species)[x]),
       '.shp'
     )))
   } else {
@@ -433,10 +432,9 @@ for (x in 1:length(unique(sensitivityDF$Species))) {
     metric = 'sensitivity',
     stocks = stocks,
     stock_key = stock_key,
-    fig_name = paste0(
-      here::here('Sensitivity/Final/rasters'),
+    fig_name = 
+      here::here('Sensitivity/Final/rasters',
       paste0(
-        '/',
         gsub(" ", '', unique(sensitivityDF$Species)[x]),
         '_',
         'sensitivity_2.0'

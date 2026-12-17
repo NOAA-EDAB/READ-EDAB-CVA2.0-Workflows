@@ -796,17 +796,4 @@ for (x in 1:nrow(spp.list)) {
   print(x)
 }
 
-## make exposure summary tables
-make_exposure_table(
-  species = spp.list$Name,
-  forecast_release = 'r20250925',
-  forecast_init = 'i202501',
-  hindcast_release = 'r20250715',
-  hindcast_yr_range = '20142023',
-  variable_df = varDF,
-  stock_key = stock_key,
-  stock_order = ns_stocks,
-  table_dir = './Summary_Tables/'
-)
-
 ##################################
