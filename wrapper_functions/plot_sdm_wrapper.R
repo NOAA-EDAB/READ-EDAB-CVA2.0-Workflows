@@ -3,7 +3,6 @@
 #'
 #' @param spp species name. Used to pull correct data and save outputs in species-specific folders.
 #' @param model Model name to plot. One of the following: gam, maxent, brt, sdmtmb, ensemble
-#' @param hindcast_release MOM6 release codes for the (f)orecast and (h)indcasts used. Used to pull correct variable exposures
 #' @param type 'hindcast' or 'forecast' to determine which MOM6 data to pull
 #' @param release release code. Must match one of the options in the 'cefi_release' column in provided JSON table
 #' @param init initialization code. Must match one of the options in the 'cefi_init_date' column in provided JSON table. For forecast only

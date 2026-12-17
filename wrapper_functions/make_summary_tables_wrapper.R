@@ -5,10 +5,11 @@
 #' @param forecast_release,hindcast_release MOM6 release codes for the (f)orecast and (h)indcasts used. Used to pull correct variable exposures
 #' @param forecast_init forecast_initialization code corresponding to the forecast_initalization date of the desired forecast data. Used to pull correct variable exposures
 #' @param hindcast_yr_range character string corresponding to the years in the hindcast data used. Used to pull correct ranked exposure values and save the data properly
-#' @param sensitivity_df data.frame with final sensitivity scores containing \code{species_col, stock_col, and total_sens_col}.
-#' @param species_col,stock_col name of column with species and stock names to help subset data in \code{sensitivity}
-#' @param total_sens_col name of column containing total sensitivity scores in \code{sensitivity}
-#' @param stock_key a named vector containing the abbreviations and long names of stocks to match exposure and sensitivity timeseries
+#' @param variable_df a data.frame containing Short.Names and Long.Names. Used to isolate variables and label plots.
+#' @param sensitivity_dfs a list of 3 data.frames: 1) raw sensitivity attribute tallies 2) total scores for each attribute and species and 3) data quality. Total exposoure data.frame should containing \code{species_col, stock_col, and total_sens_col}.
+#' @param species_col,stock_col name of column with species and stock names to help subset data 
+#' @param total_sens_col,certainty_col name of column containing total sensitivity and associated certainty scores 
+#' @param stock_key a named vector containing the abbreviations and long names of stocks 
 #' @param stock_order a vector containing the long stock names in their desired order.
 #' @param output either 'png' or 'html'. If 'png' (default), individual and combined tables are saved locally. If 'html', only combined table is saved as an html to be rendered to png elsewhere. Necessary due to cloud computing environments.
 #'
@@ -31,12 +32,12 @@ build_summary_tables_wrapper <- function(
   output = 'png'
 ) {
   #load stocks if available
-  if (file.exists(paste0('../shpfiles/species_stock_areas/', spp, '.shp'))) {
-    stocks <- terra::vect(paste0(
-      '../shpfiles/species_stock_areas/',
-      spp,
+  if (file.exists(here::here('shpfiles/species_stock_areas/', paste0(spp, '.shp')))) {
+    stocks <- terra::vect(
+      here::here('shpfiles/species_stock_areas/',
+      paste0(spp,
       '.shp'
-    ))
+    )))
   } else {
     stocks <- NULL
   }
@@ -79,16 +80,14 @@ build_summary_tables_wrapper <- function(
 
   ### Exposure ###
   #load variable weights
-  var_imp <- readRDS(paste0(
-    file.path(here::here('Exposure'), spp, 'Data'),
+  var_imp <- readRDS(here::here('Exposure', spp, 'Data',
     '/normalized_dynamic_variable_importance.rds'
   ))
   ens_imp <- var_imp[nrow(var_imp), ]
 
   #load maps
   #variable exposure
-  varExp <- terra::rast(paste0(
-    file.path(here::here('Exposure'), spp, 'Data'),
+  varExp <- terra::rast(here::here('Exposure', spp, 'Data',
     paste0(
       '/variable_exposure_maps_',
       forecast_release,
@@ -103,8 +102,8 @@ build_summary_tables_wrapper <- function(
   ))
 
   #load total exposure maps - all vars
-  totAll <- terra::rast(paste0(
-    file.path(here::here('Exposure'), spp, 'Data'),
+  totAll <- terra::rast(
+    here::here('Exposure', spp, 'Data',
     paste0(
       '/total_exposure_map_all_var_',
       forecast_release,
@@ -119,8 +118,8 @@ build_summary_tables_wrapper <- function(
   ))
 
   #load total exposure maps - important vars
-  totImp <- terra::rast(paste0(
-    file.path(here::here('Exposure'), spp, 'Data'),
+  totImp <- terra::rast(
+    here::here('Exposure', spp, 'Data',
     paste0(
       '/total_exposure_map_imp_var_',
       forecast_release,
@@ -143,8 +142,7 @@ build_summary_tables_wrapper <- function(
   names(rastStackImp)[terra::nlyr(rastStackImp)] <- c('totalImp') #keeping name the same here
 
   ##load means and standard deviations
-  rastMeans <- readRDS(paste0(
-    file.path(here::here('Exposure'), spp, 'Data'),
+  rastMeans <- readRDS(here::here('Exposure', spp, 'Data',
     paste0(
       '/total_exposure_map_averages_',
       forecast_release,
@@ -158,8 +156,7 @@ build_summary_tables_wrapper <- function(
     )
   ))
 
-  rastSD <- readRDS(paste0(
-    file.path(here::here('Exposure'), spp, 'Data'),
+  rastSD <- readRDS(here::here('Exposure', spp, 'Data',
     paste0(
       '/total_exposure_map_stdevs_',
       forecast_release,
@@ -196,7 +193,7 @@ build_summary_tables_wrapper <- function(
     save = ifelse(output == 'png', T, F),
     table_dir = ifelse(
       output == 'png',
-      paste0(here::here('Exposure'), '/', spp, '/Figures'),
+      here::here('Exposure', spp, 'Figures'),
       NULL
     )
   )
@@ -224,15 +221,14 @@ build_summary_tables_wrapper <- function(
     save = ifelse(output == 'png', T, F),
     table_dir = ifelse(
       output == 'png',
-      paste0(here::here('Exposure'), '/', spp, '/Figures'),
+      here::here('Exposure', spp, 'Figures'),
       NULL
     )
   )
 
   ### Vulnerability ###
   ##load means and standard deviations
-  vulnMeans <- readRDS(paste0(
-    file.path(here::here('Vulnerability'), spp, 'Data'),
+  vulnMeans <- readRDS(here::here('Vulnerability', spp, 'Data',
     paste0(
       '/total_vulnerability_map_averages_',
       forecast_release,
@@ -246,8 +242,7 @@ build_summary_tables_wrapper <- function(
     )
   ))
 
-  vulnSD <- readRDS(paste0(
-    file.path(here::here('Vulnerability'), spp, 'Data'),
+  vulnSD <- readRDS(here::here('Vulnerability', spp, 'Data',
     paste0(
       '/total_vulnerability_map_stdevs_',
       forecast_release,
@@ -266,8 +261,8 @@ build_summary_tables_wrapper <- function(
   vulnSD <- as.data.frame(vulnSD)
 
   #load in maps
-  vulnRasts <- terra::rast(paste0(
-    file.path(here::here('Vulnerability'), spp, 'Data'),
+  vulnRasts <- terra::rast(
+    here::here('Vulnerability', spp, 'Data',
     paste0(
       '/vulnerability_',
       forecast_release,
@@ -307,7 +302,7 @@ build_summary_tables_wrapper <- function(
     save = ifelse(output == 'png', T, F),
     table_dir = ifelse(
       output == 'png',
-      paste0(here::here('Vulnerability'), '/', spp, '/Figures'),
+      here::here('Vulnerability', spp, 'Figures'),
       NULL
     )
   )
@@ -338,7 +333,7 @@ build_summary_tables_wrapper <- function(
     save = ifelse(output == 'png', T, F),
     table_dir = ifelse(
       output == 'png',
-      paste0(here::here('Vulnerability'), '/', spp, '/Figures'),
+      here::here('Vulnerability', spp, 'Figures'),
       NULL
     )
   )
@@ -347,30 +342,30 @@ build_summary_tables_wrapper <- function(
 
   if (output == 'png') {
     # 1. Read the saved images
-    img_exp <- magick::image_read(paste0(
-      here::here('Exposure'),
-      '/',
+    img_exp <- magick::image_read(
+      here::here('Exposure',
       spp,
-      '/Figures/exposure_table_allvar_',
+      'Figures',
+      paste0('exposure_table_allvar_',
       spp,
-      '.png'
+      '.png')
     ))
 
-    img_sens <- magick::image_read(paste0(
-      here::here('Sensitivity/Final/Summary_Tables'),
-      '/sensitivity_table_',
+    img_sens <- magick::image_read(
+      here::here('Sensitivity/Final/Summary_Tables',
+      paste0('sensitivity_table_',
       spp,
       '.png'
-    ))
+    )))
 
-    img_vuln <- magick::image_read(paste0(
-      here::here('Vulnerability'),
-      '/',
+    img_vuln <- magick::image_read(
+      here::here('Vulnerability',
       spp,
-      '/Figures/vulnerability_table_allvar_',
+      'Figures',
+      paste0('vulnerability_table_allvar_',
       spp,
       '.png'
-    ))
+    )))
 
     # 2. Trim the baked-in white margins off all sides
     img_exp <- magick::image_trim(img_exp)
@@ -384,11 +379,10 @@ build_summary_tables_wrapper <- function(
     )
     magick::image_write(
       stacked_img,
-      paste0(
-        here::here('Vulnerability'),
-        '/',
+        here::here('Vulnerability',
         spp,
-        '/Figures/combined_table_allvars_',
+        'Figures',
+        paste0('combined_table_allvars_',
         hindcast_release,
         '_',
         hindcast_yr_range,
@@ -398,14 +392,14 @@ build_summary_tables_wrapper <- function(
         forecast_init,
         '.png'
       )
-    )
+    ))
+    
     magick::image_write(
       stacked_img,
-      paste0(
-        here::here('Vulnerability'),
-        '/',
+        here::here('Vulnerability',
         spp,
-        '/Figures/combined_table_allvars_',
+        'Figures',
+        paste0('combined_table_allvars_',
         hindcast_release,
         '_',
         hindcast_yr_range,
@@ -415,14 +409,13 @@ build_summary_tables_wrapper <- function(
         forecast_init,
         '.pdf'
       )
-    )
+    ))
     #pdf
     pdf(
-      paste0(
-        here::here('Vulnerability'),
-        '/',
+        here::here('Vulnerability',
         spp,
-        '/Figures/combined_table_allvars_',
+        'Figures',
+        paste0('combined_table_allvars_',
         hindcast_release,
         '_',
         hindcast_yr_range,
@@ -434,28 +427,28 @@ build_summary_tables_wrapper <- function(
       ),
       width = 11,
       height = 8
-    )
+    ))
     plot(stacked_img)
     dev.off()
 
     ## do it again but with subsetted exposure and corresponding vulnerability
-    img_exp <- magick::image_read(paste0(
-      here::here('Exposure'),
-      '/',
+    img_exp <- magick::image_read(
+      here::here('Exposure',
       spp,
-      '/Figures/exposure_table_impvar_',
+      'Figures', 
+      paste0('exposure_table_impvar_',
       spp,
       '.png'
-    ))
+    )))
 
-    img_vuln <- magick::image_read(paste0(
-      here::here('Vulnerability'),
-      '/',
+    img_vuln <- magick::image_read(
+      here::here('Vulnerability',
       spp,
-      '/Figures/vulnerability_table_impvar_',
+      'Figures', 
+      paste0('vulnerability_table_impvar_',
       spp,
       '.png'
-    ))
+    )))
 
     # 2. Trim the baked-in white margins off all sides
     img_exp <- magick::image_trim(img_exp)
@@ -468,11 +461,10 @@ build_summary_tables_wrapper <- function(
     )
     magick::image_write(
       stacked_img,
-      paste0(
-        here::here('Vulnerability'),
-        '/',
+        here::here('Vulnerability',
         spp,
-        '/Figures/combined_table_impvars_',
+        'Figures', 
+        paste0('combined_table_impvars_',
         hindcast_release,
         '_',
         hindcast_yr_range,
@@ -482,14 +474,12 @@ build_summary_tables_wrapper <- function(
         forecast_init,
         '.png'
       )
-    )
+    ))
     #pdf
     pdf(
-      paste0(
-        here::here('Vulnerability'),
-        '/',
+        here::here('Vulnerability',
         spp,
-        '/Figures/combined_table_impvars_',
+        'Figures', paste0('combined_table_impvars_',
         hindcast_release,
         '_',
         hindcast_yr_range,
@@ -497,11 +487,11 @@ build_summary_tables_wrapper <- function(
         forecast_release,
         '_',
         forecast_init,
-        '2.pdf'
+        '.pdf'
       ),
       width = 11,
       height = 8
-    )
+    ))
     plot(stacked_img)
     dev.off()
   } else {
@@ -530,11 +520,11 @@ build_summary_tables_wrapper <- function(
 
     htmltools::save_html(
       combined_html,
-      file = paste0(
-        here::here('Vulnerability'),
-        '/',
+      file = 
+        here::here('Vulnerability',
         spp,
-        '/Figures/combined_table_allvars_',
+        'Figures', 
+        paste0('combined_table_allvars_',
         hindcast_release,
         '_',
         hindcast_yr_range,
@@ -544,7 +534,7 @@ build_summary_tables_wrapper <- function(
         forecast_init,
         '.html'
       )
-    )
+    ))
 
     # 2. Combine and save as one HTML file
     combined_html <- htmltools::tagList(
@@ -561,11 +551,10 @@ build_summary_tables_wrapper <- function(
 
     htmltools::save_html(
       combined_html,
-      file = paste0(
-        here::here('Vulnerability'),
-        '/',
+      file =
+        here::here('Vulnerability',
         spp,
-        '/Figures/combined_table_impvars_',
+        'Figures', paste0('combined_table_impvars_',
         hindcast_release,
         '_',
         hindcast_yr_range,
@@ -575,6 +564,6 @@ build_summary_tables_wrapper <- function(
         forecast_init,
         '.html'
       )
-    )
+    ))
   }
 } #end function

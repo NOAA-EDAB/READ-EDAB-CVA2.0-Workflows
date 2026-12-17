@@ -19,20 +19,35 @@ total_exposures_wrapper <- function(
   # STEP 0: Set Up
   # ==========================================================
   # Set up the logger to output to your specific file
-  log_file <- file.path(getwd(), 'logs', 'total_exposure.log')
-  log_appender(appender_file(log_file))
+  #check for log directory
+  if (
+    !dir.exists(
+      here::here("Exposure",
+                 'logs'
+      ))
+  ) {
+    dir.create(
+      here::here("Exposure",
+                 'logs'
+      ),
+      recursive = TRUE
+    )
+  }
+  
+  log_file <- here::here("Exposure", 'logs', 'total_exposure.log')
+  logger::log_appender(appender_file(log_file))
 
-  log_info("Calculating total exposures for {spp}")
+  logger::log_info("Calculating total exposures for {spp}")
 
   # ==========================================================
   # STEP 1: Load in Data
   # ==========================================================
   #ensemble weights
-  load(file.path('../SDMs/', spp, 'model_output', 'ensemble_weights.rds')) #weights
+  weights <- readRDS(here::here('SDMs/', spp, 'model_output', 'ensemble_weights.rds')) #weights
 
   #variable maps
   mapExp <- terra::rast(paste0(
-    file.path(getwd(), spp, 'Data'),
+    here::here('Exposure', spp, 'Data',
     paste0(
       '/variable_exposure_maps_',
       forecast_release,
@@ -44,12 +59,12 @@ total_exposures_wrapper <- function(
       hindcast_yr_range,
       '.tif'
     )
-  )) # mapExp
+  ))) # mapExp
 
   #variable timeseries
   vecExp <- readRDS(
-    file = paste0(
-      file.path(getwd(), spp, 'Data'),
+    file = 
+      here::here("Exposure", spp, 'Data',
       paste0(
         '/variable_exposure_timeseries_',
         forecast_release,
@@ -61,26 +76,25 @@ total_exposures_wrapper <- function(
         hindcast_yr_range,
         '.rds'
       )
-    )
-  ) #vecExp
+    )) #vecExp
 
   #calculate normalized variable importance
   #read in variable importance outputs & create list
   flist <- dir(
-    file.path('../SDMs/', spp, 'model_output/importance'),
+    here::here('SDMs', spp, 'model_output/importance'),
     full.names = T,
     pattern = 'rds'
   )
   imp_list <- vector(mode = 'list', length = length(flist))
   for (x in 1:length(flist)) {
-    load(flist[x])
+    imp <- readRDS(flist[x])
     imp_list[[x]] <- imp
   }
   names(imp_list) <- gsub(
     '.rds',
     '',
     dir(
-      file.path('../SDMs/', spp, 'model_output/importance'),
+      here::here('SDMs', spp, 'model_output/importance'),
       full.names = F,
       pattern = 'rds'
     )
@@ -100,8 +114,8 @@ total_exposures_wrapper <- function(
   #save
   saveRDS(
     var_imp,
-    file = file.path(
-      getwd(),
+    file = here::here(
+      'Exposure',
       spp,
       'Data',
       'normalized_dynamic_variable_importance.rds'
@@ -122,8 +136,8 @@ total_exposures_wrapper <- function(
   )
   terra::writeRaster(
     x = mapTot,
-    filename = paste0(
-      file.path(getwd(), spp, 'Data'),
+    filename = 
+      here::here('Exposure', spp, 'Data',
       paste0(
         '/total_exposure_map_all_var_',
         forecast_release,
@@ -152,8 +166,8 @@ total_exposures_wrapper <- function(
   )
   terra::writeRaster(
     x = mapImp,
-    filename = paste0(
-      file.path(getwd(), spp, 'Data'),
+    filename = 
+      here::here('Exposure', spp, 'Data',
       paste0(
         '/total_exposure_map_imp_var_',
         forecast_release,
@@ -169,7 +183,7 @@ total_exposures_wrapper <- function(
     overwrite = TRUE
   )
 
-  log_info('spatial total exposures for {spp} complete.')
+  logger::log_info('spatial total exposures for {spp} complete.')
 
   # ==========================================================
   # STEP 3: Average Exposures Across Space within Stock Regions
@@ -184,12 +198,12 @@ total_exposures_wrapper <- function(
   globalSD <- terra::global(allRasts, fun = 'sd', na.rm = T)
 
   #if stock polygons exist for the species, calculate averages within stocks
-  if (file.exists(paste0('../shpfiles/species_stock_areas/', spp, '.shp'))) {
-    stocks <- terra::vect(paste0(
-      '../shpfiles/species_stock_areas/',
-      spp,
+  if (file.exists(here::here('shpfiles/species_stock_areas', spp, '.shp'))) {
+    stocks <- terra::vect(
+      here::here('shpfiles/species_stock_areas',
+      paste0(spp,
       '.shp'
-    ))
+    )))
     #average within polygons
     expAvg <- terra::extract(allRasts, stocks, fun = 'mean', na.rm = T)
     expSD <- terra::extract(allRasts, stocks, fun = 'sd', na.rm = T)
@@ -288,8 +302,8 @@ total_exposures_wrapper <- function(
   )
   saveRDS(
     vecImp,
-    file = paste0(
-      file.path(getwd(), spp, 'Data'),
+    file = 
+      here::here('Exposure', spp, 'Data',
       paste0(
         '/total_exposure_timeseries_imp_var_',
         forecast_release,
@@ -304,5 +318,5 @@ total_exposures_wrapper <- function(
     )
   )
 
-  log_info('total exposure timeseries for {spp} complete.')
+  logger::log_info('total exposure timeseries for {spp} complete.')
 }

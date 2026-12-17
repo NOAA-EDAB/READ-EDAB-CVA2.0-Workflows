@@ -250,7 +250,7 @@ get_model_data_wrapper <- function(
           '_',
           source,
           '_',
-          release,
+          release, bathy_suffix,
           init_suffix,
           suffix,
           '.tif'
@@ -269,7 +269,7 @@ get_model_data_wrapper <- function(
           '_',
           source,
           '_',
-          release,
+          release, bathy_suffix,
           init_suffix,
           suffix,
           '.rds'
@@ -286,7 +286,7 @@ get_model_data_wrapper <- function(
           '_',
           source,
           '_',
-          release,
+          release, bathy_suffix,
           init_suffix,
           suffix,
           '.rds'
@@ -312,7 +312,7 @@ get_model_data_wrapper <- function(
       '_',
       source,
       '_',
-      release,
+      release, bathy_suffix,
       init_suffix,
       suffix,
       '.tif'

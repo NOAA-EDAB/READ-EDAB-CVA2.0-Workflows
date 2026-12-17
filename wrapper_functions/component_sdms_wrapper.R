@@ -1,5 +1,5 @@
 #' @title Build, Get Important Variables for, Predict, and Evaluate Component Models
-#' @description This is a wrapper function for \code{build_sdm}, \code{calculate_sdm_variable_importance}, \code{make_sdm_predictions}, and \code{calculate_sdm_auc}. This function produces log files and has skip functionality to assist in running multiple species in parallel.
+#' @description A wrapper function for \code{build_sdm}, \code{calculate_sdm_variable_importance}, \code{make_sdm_predictions}, and \code{calculate_sdm_auc}. This function produces log files and has skip functionality to assist in running multiple species in parallel.
 
 #' @param spp Species name to add to log files and save data to correct directory (see package website for recommended directory set up)
 #' @param model Component model name. One of the following: gam, maxent, brt, sdmtmb
@@ -75,6 +75,21 @@ component_sdms_wrapper <- function(
       )
 
       # Set up logger
+      #check for log directory
+      if (
+        !dir.exists(
+          here::here("SDMs",
+                     'logs'
+          ))
+      ) {
+        dir.create(
+          here::here("SDMs",
+                     'logs'
+          ),
+          recursive = TRUE
+        )
+      }
+      
       log_file <- file.path(here::here("SDMs"), 'logs', paste0(model, '.log'))
       logger::log_appender(appender_file(log_file))
 
@@ -186,7 +201,7 @@ component_sdms_wrapper <- function(
         logger::log_info("Calculating variable importance for {spp}...")
 
         if (!exists("mod")) {
-          load(model_path)
+          readRDS(model_path)
         }
 
         imp <- tryCatch(
@@ -231,7 +246,7 @@ component_sdms_wrapper <- function(
         logger::log_info("Predicting {model} for {spp}...")
 
         if (!exists("mod")) {
-          load(model_path)
+          readRDS(model_path)
         }
 
         env_rasters <- vector(mode = 'list', length = length(d_names))

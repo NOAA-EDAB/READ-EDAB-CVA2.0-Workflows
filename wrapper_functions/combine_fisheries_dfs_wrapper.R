@@ -9,6 +9,21 @@
 
 combine_fisheries_dfs_wrapper <- function(name, skip, force_overwrite = FALSE) {
   # 1. Dynamically route logs to a central file or individual files safely
+  #check for log directory
+  if (
+    !dir.exists(
+      here::here("SDMs",
+                 'logs'
+      ))
+  ) {
+    dir.create(
+      here::here("SDMs",
+                 'logs'
+      ),
+      recursive = TRUE
+    )
+  }
+  
   # logger handles multiple parallel processes writing to the same file much better than sink
   log_path <- here::here("SDMs", 'logs', 'combine_dfs.log')
   logger::log_appender(appender_file(log_path))

@@ -17,7 +17,6 @@ plot_exposure_wrapper <- function(
   forecast_init,
   hindcast_release,
   hindcast_yr_range,
-  variable_df,
   stock_key,
   var_key,
   coastline,
@@ -27,19 +26,19 @@ plot_exposure_wrapper <- function(
   #### load in data
 
   #load stocks if available
-  if (file.exists(paste0('../shpfiles/species_stock_areas/', spp, '.shp'))) {
-    stocks <- terra::vect(paste0(
-      '../shpfiles/species_stock_areas/',
-      spp,
+  if (file.exists(here::here('shpfiles/species_stock_areas', paste0(spp, '.shp')))) {
+    stocks <- terra::vect(
+      here::here('shpfiles/species_stock_areas',
+      paste0(spp,
       '.shp'
-    ))
+    )))
   } else {
     stocks <- NULL
   }
 
   #load maps
-  varMaps <- terra::rast(file.path(
-    here::here("Exposure"),
+  varMaps <- terra::rast(
+    here::here("Exposure",
     spp,
     'Data',
     paste0(
@@ -55,6 +54,8 @@ plot_exposure_wrapper <- function(
     )
   ))
 
+  varDF <- data.frame(Long.Name = var_key, Short.Name = names(var_key))
+  
   #plot maps
   plot_variable_map_timeseries(
     data = varMaps,
@@ -62,10 +63,9 @@ plot_exposure_wrapper <- function(
     stock_key = stock_key,
     coastline = coastline,
     bathymetry = bathymetry,
-    variable_df = variable_df,
-    fig_name = paste0(
-      file.path(
-        here::here("Exposure"),
+    variable_df = varDF,
+    fig_name = 
+        here::here("Exposure",
         spp,
         'Figures',
         paste0(
@@ -80,13 +80,11 @@ plot_exposure_wrapper <- function(
         )
       )
     )
-  )
 
   #timeseries
   #load timeseries
   vecExp <- readRDS(
-    file.path(
-      here::here("Exposure"),
+      here::here("Exposure",
       spp,
       'Data',
       paste0(
@@ -110,10 +108,9 @@ plot_exposure_wrapper <- function(
     stock_key = stock_key,
     coastline = coastline,
     bathymetry = bathymetry,
-    variable_df = variable_df,
-    fig_name = paste0(
-      file.path(
-        here::here("Exposure"),
+    variable_df = varDF,
+    fig_name = 
+        here::here("Exposure",
         spp,
         'Figures',
         paste0(
@@ -128,12 +125,11 @@ plot_exposure_wrapper <- function(
         )
       )
     )
-  )
 
   ##2 total exposure
   #load maps
-  expMaps <- terra::rast(file.path(
-    here::here("Exposure"),
+  expMaps <- terra::rast(
+    here::here("Exposure",
     spp,
     'Data',
     paste0(
@@ -151,8 +147,7 @@ plot_exposure_wrapper <- function(
 
   #load timeseries
   vecExp <- readRDS(
-    file.path(
-      here::here("Exposure"),
+      here::here("Exposure",
       spp,
       'Data',
       paste0(
@@ -168,6 +163,7 @@ plot_exposure_wrapper <- function(
       )
     )
   )
+  
   if (!is.null(nrow(vecExp))) {
     rownames(vecExp)[1] <- 'All Stocks'
   }
@@ -181,8 +177,7 @@ plot_exposure_wrapper <- function(
     metric = 'exposure',
     coastline = coastline,
     bathymetry = bathymetry,
-    fig_name = paste0(
-      file.path(here::here('Exposure'), spp, 'Figures'),
+    fig_name = here::here('Exposure', spp, 'Figures',
       paste0(
         '/total_exposure_map_timeseries_all_var_',
         forecast_release,
@@ -205,8 +200,7 @@ plot_exposure_wrapper <- function(
     metric = 'exposure',
     coastline = coastline,
     bathymetry = bathymetry,
-    fig_name = paste0(
-      file.path(here::here('Exposure'), spp, 'Figures'),
+    fig_name = here::here('Exposure', spp, 'Figures',
       paste0(
         '/total_exposure_map_only_all_var_',
         forecast_release,
@@ -229,8 +223,8 @@ plot_exposure_wrapper <- function(
     metric = 'exposure',
     coastline = coastline,
     bathymetry = bathymetry,
-    fig_name = paste0(
-      file.path(here::here('Exposure'), spp, 'Figures'),
+    fig_name =
+      here::here('Exposure', spp, 'Figures',
       paste0(
         '/total_exposure_timeseries_only_all_var_',
         forecast_release,
@@ -246,8 +240,8 @@ plot_exposure_wrapper <- function(
 
   ##important variables
   #load maps
-  expMaps <- terra::rast(file.path(
-    here::here("Exposure"),
+  expMaps <- terra::rast(
+    here::here("Exposure",
     spp,
     'Data',
     paste0(
@@ -265,8 +259,7 @@ plot_exposure_wrapper <- function(
 
   #load timeseries
   vecExp <- readRDS(
-    file.path(
-      here::here("Exposure"),
+      here::here("Exposure",
       spp,
       'Data',
       paste0(
@@ -282,6 +275,7 @@ plot_exposure_wrapper <- function(
       )
     )
   )
+  
   if (!is.null(nrow(vecExp))) {
     rownames(vecExp)[1] <- 'All Stocks'
   }
@@ -294,8 +288,8 @@ plot_exposure_wrapper <- function(
     metric = 'exposure',
     coastline = coastline,
     bathymetry = bathymetry,
-    fig_name = paste0(
-      file.path(here::here('Exposure'), spp, 'Figures'),
+    fig_name = 
+      here::here('Exposure', spp, 'Figures',
       paste0(
         '/total_exposure_map_timeseries_imp_var_',
         forecast_release,
@@ -318,8 +312,8 @@ plot_exposure_wrapper <- function(
     metric = 'exposure',
     coastline = coastline,
     bathymetry = bathymetry,
-    fig_name = paste0(
-      file.path(here::here('Exposure'), spp, 'Figures'),
+    fig_name = 
+      here::here('Exposure', spp, 'Figures',
       paste0(
         '/total_exposure_map_only_imp_var_',
         forecast_release,
@@ -342,8 +336,8 @@ plot_exposure_wrapper <- function(
     metric = 'exposure',
     coastline = coastline,
     bathymetry = bathymetry,
-    fig_name = paste0(
-      file.path(here::here('Exposure'), spp, 'Figures'),
+    fig_name = 
+      here::here('Exposure', spp, 'Figures',
       paste0(
         '/total_exposure_timeseries_only_imp_var_',
         forecast_release,
@@ -359,8 +353,7 @@ plot_exposure_wrapper <- function(
 
   ####3 Plot Dynamic Variable Importance
   imp <- readRDS(
-    file.path(
-      here::here('Exposure'),
+      here::here('Exposure',
       spp,
       'Data',
       'normalized_dynamic_variable_importance.rds'
@@ -370,8 +363,8 @@ plot_exposure_wrapper <- function(
   plot_variable_radars(
     variable_importance = imp,
     variable_key = var_key,
-    fig_name = paste0(
-      file.path(here::here('Exposure'), spp, 'Figures'),
+    fig_name = 
+      here::here('Exposure', spp, 'Figures',
       paste0(
         '/dynamic_variable_importance_',
         hindcast_release

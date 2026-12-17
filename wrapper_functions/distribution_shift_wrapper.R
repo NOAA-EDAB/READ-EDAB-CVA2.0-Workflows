@@ -1,3 +1,17 @@
+#' @title Calculate and Plot Distribution Shifts 
+#' @description A wrapper function for \code{calculate_distribution_shift}, \code{plot_distribution_shifts}, and \code{plot_distribution_shift_drivers}. This calculates distribution shifts across monthly, annual, and 5-year timeframes. 
+
+#' @param spp Species name to pull correct data
+#' @param model Component model name. One of the following: gam, maxent, brt, sdmtmb, ensemble
+#' @param forecast_release,hindcast_release MOM6 release codes for the (f)orecast and (h)indcasts used. Used to pull correct variable exposures
+#' @param forecast_init forecast_initialization code corresponding to the forecast_initalization date of the desired forecast data. Used to pull correct variable exposures
+#' @param spatial_temporal TRUE/FALSE to determine method for normalizing. Helps pull correct training/test dataset associated with the MOM6 data with the same name
+#' @param mask_bathy TRUE/FALSE indicating whether or not bathymetry data was used as a mask for raw data before normalization. Helps pull correct training/test dataset associated with the MOM6 data with the same name
+#' @param coastline shapefile used to plot land in plots
+#' @param bathymetry spatRaster file of bathymetry data; used to plot bathymetry in plots
+
+#' @return returns the metrics summary matrix from the first and last 5 years of the hindcast predictions, and the last 5 years of the forecast predictions
+
 distribution_shifts_wrapper <- function(
   spp,
   model,
@@ -15,8 +29,7 @@ distribution_shifts_wrapper <- function(
 
   #load in rasters
   hindcast <- terra::rast(
-    file.path(
-      here::here('SDMs'),
+      here::here('SDMs',
       spp,
       'output_rasters',
       paste0(
@@ -32,8 +45,7 @@ distribution_shifts_wrapper <- function(
   )
 
   forecast <- terra::rast(
-    file.path(
-      here::here('SDMs'),
+      here::here('SDMs',
       spp,
       'output_rasters',
       paste0(
@@ -52,8 +64,8 @@ distribution_shifts_wrapper <- function(
   #calculate dynamics on raw timeseries - we only need metrics from this one
   hind_dyn <- calculate_distribution_shift(
     hindcast,
-    poly_dir = file.path(
-      here::here('AdditionalMetrics/DistributionChange'),
+    poly_dir = 
+      here::here('AdditionalMetrics/DistributionChange',
       spp,
       'monthly_polys',
       'hindcast'
@@ -61,8 +73,8 @@ distribution_shifts_wrapper <- function(
   )
   fore_dyn <- calculate_distribution_shift(
     forecast,
-    poly_dir = file.path(
-      here::here('AdditionalMetrics/DistributionChange'),
+    poly_dir = 
+      here::here('AdditionalMetrics/DistributionChange',
       spp,
       'monthly_polys',
       'forecast'
@@ -105,8 +117,8 @@ distribution_shifts_wrapper <- function(
 
   hind_annual_dyn <- calculate_distribution_shift(
     hind_annual,
-    poly_dir = file.path(
-      here::here('AdditionalMetrics/DistributionChange'),
+    poly_dir = 
+      here::here('AdditionalMetrics/DistributionChange',
       spp,
       'annual_avgs',
       'hindcast'
@@ -114,8 +126,8 @@ distribution_shifts_wrapper <- function(
   )
   fore_annual_dyn <- calculate_distribution_shift(
     fore_annual,
-    poly_dir = file.path(
-      here::here('AdditionalMetrics/DistributionChange'),
+    poly_dir = 
+      here::here('AdditionalMetrics/DistributionChange',
       spp,
       'annual_avgs',
       'forecast'
@@ -163,8 +175,8 @@ distribution_shifts_wrapper <- function(
   fives <- c(hind_first5, hind_last5, fore_last5)
   fives_dyn <- calculate_distribution_shift(
     fives,
-    poly_dir = file.path(
-      here::here('AdditionalMetrics/DistributionChange'),
+    poly_dir = 
+      here::here('AdditionalMetrics/DistributionChange',
       spp,
       'five_year_avgs'
     )
@@ -185,8 +197,8 @@ distribution_shifts_wrapper <- function(
 
   #generate static plots
   plot_distribution_shifts(
-    plot_name = file.path(
-      here::here('AdditionalMetrics/DistributionChange'),
+    plot_name = 
+      here::here('AdditionalMetrics/DistributionChange',
       spp,
       paste(
         'distribution_shifts_static',
@@ -208,8 +220,8 @@ distribution_shifts_wrapper <- function(
 
   #make gifs
   plot_distribution_shift_drivers(
-    plot_name = file.path(
-      here::here('AdditionalMetrics/DistributionChange'),
+    plot_name = 
+      here::here('AdditionalMetrics/DistributionChange',
       spp,
       paste0(
         'distribution_shift_drivers',

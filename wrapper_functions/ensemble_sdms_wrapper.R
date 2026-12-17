@@ -4,7 +4,6 @@
 #' @param spp Species name to add to log files and save data to correct directory (see vignette for recommended directory set up)
 #' @param models Component model names to use in the ensemble. must match the names of files in the evaluations folder
 #' @param training_years,test_years vectors with lengths equal to 2, indicating the maximum and minimum years that identify the desired training and test datasets
-#' @param short_names a vector of shorthand names for variable to help pull desired environmental data based on naming convention
 #' @param release release code for MOM6 data. Helps pull correct training/test dataset associated with the MOM6 data with the same name
 #' @param spatial_temporal TRUE/FALSE to determine method for normalizing. Helps pull correct training/test dataset associated with the MOM6 data with the same name
 #' @param mask_bathy TRUE/FALSE indicating whether or not bathymetry data was used as a mask for raw data before normalization. Helps pull correct training/test dataset associated with the MOM6 data with the same name
@@ -18,7 +17,6 @@ ensemble_sdms_wrapper <- function(
   spp,
   training_years,
   test_years,
-  dyn_names,
   release,
   spatial_temporal,
   mask_bathy,
@@ -60,6 +58,21 @@ ensemble_sdms_wrapper <- function(
       )
 
       # Set up the logger to output to your specific file
+      #check for log directory
+      if (
+        !dir.exists(
+          here::here("SDMs",
+                     'logs'
+          ))
+      ) {
+        dir.create(
+          here::here("SDMs",
+                     'logs'
+          ),
+          recursive = TRUE
+        )
+      }
+      
       log_file <- here::here("SDMs", 'logs', 'ensemble.log')
       logger::log_appender(appender_file(log_file))
 
@@ -116,7 +129,7 @@ ensemble_sdms_wrapper <- function(
         logger::log_warn(
           "Ensemble model file already exists for {spp}. Skipping model generation."
         )
-        load(model_path)
+       mod <- readRDS(model_path)
       } else {
         logger::log_info("Building ensemble model for {spp}...")
 
@@ -171,7 +184,7 @@ ensemble_sdms_wrapper <- function(
 
         eval <- vector(length = length(evalFlist))
         for (y in 1:length(evalFlist)) {
-          load(evalFlist[y])
+          ev <- readRDS(evalFlist[y])
           eval[y] <- ev
         }
         #rescale using gini index to get scores between 0-1 rather than 0.5 and 1
@@ -327,7 +340,7 @@ ensemble_sdms_wrapper <- function(
     },
     error = function(e) {
       # Catches any unexpected base R errors not caught inside individual steps
-      loggerlog_error("Unexpected error in wrapper for {spp}: {e$message}")
+      logger::log_error("Unexpected error in wrapper for {spp}: {e$message}")
       return(NULL)
     }
   )

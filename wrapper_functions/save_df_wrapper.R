@@ -20,6 +20,21 @@ build_df_wrapper <- function(
   skip,
   force_overwrite = FALSE
 ) {
+  #check for log directory
+  if (
+    !dir.exists(
+      here::here("SDMs",
+                 'logs'
+      ))
+  ) {
+    dir.create(
+      here::here("SDMs",
+                 'logs'
+      ),
+      recursive = TRUE
+    )
+  }
+  
   # 1. Dynamically route logs to a central file or individual files safely
   # logger handles multiple parallel processes writing to the same file much better than sink
   log_path <- here::here("SDMs", 'logs', 'build_dfs.log')
@@ -54,7 +69,7 @@ build_df_wrapper <- function(
   result <- tryCatch(
     {
       # Read the data safely inside the try block
-      data_path <- here::here('SDMs/Data/csvs/standardized/', paste0(csv_name, '.csv'))
+      data_path <- here::here('SDMs/Data/csvs/standardized', paste0(csv_name, '.csv'))
       if (!file.exists(data_path)) {
         stop(paste("Source CSV missing:", data_path))
       }
