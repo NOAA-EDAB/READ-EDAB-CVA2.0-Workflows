@@ -17,7 +17,7 @@ library(logger)
 
 #load species list for loops
 spp.list <- read.csv(
-  '../SDMs/spp_list.csv'
+  here::here('SDMs/spp_list.csv')
 )
 #spp.list <- spp.list[,c(1:6)]
 spp.list$Name <- gsub(' ', '', spp.list$Common.Name) #make clean names to make folders if necessary/match to folder names
@@ -27,15 +27,15 @@ spp.list <- spp.list[-42, ]
 #make directory for each species if it doesn't exist; if directory exists, it is not changed
 for (x in 1:nrow(spp.list)) {
   dir.create(
-    file.path(here::here('Exposure'), spp.list$Name[x]),
+    here::here('Exposure', spp.list$Name[x]),
     showWarnings = T
   ) #main species folder
   dir.create(
-    file.path(here::here('Exposure'), spp.list$Name[x], 'Data'),
+    here::here('Exposure', spp.list$Name[x], 'Data'),
     showWarnings = T
   ) #data folder
   dir.create(
-    file.path(here::here('Exposure'), spp.list$Name[x], 'Figures'),
+    here::here('Exposure', spp.list$Name[x], 'Figures'),
     showWarnings = T
   ) #figures folder
 }
@@ -77,22 +77,22 @@ bathy <- terra::wrap(staticR$bathy) #this is required because of the way terra h
 #only needs to be done once for each time period
 #2014-2023 v 2025-2035
 for (x in var.names) {
-  hindcast_path <- paste0(
-    '../SDMs/Data/MOM6/raw_MOM6_',
+  hindcast_path <- here::here(paste0(
+    'SDMs/Data/MOM6/raw_MOM6_',
     x,
     '_hindcast_r20250715_global.tif'
-  )
+  ))
   hindcast <- terra::rast(hindcast_path)
   hindcast <- hindcast[[253:372]] #last ten years of hindcast (2014-2023)
 
   #get years from names to help with naming output
   yrs <- as.numeric(sub(".*\\.", "", names(hindcast)))
 
-  forecast_path <- paste0(
-    '../SDMs/Data/MOM6/raw_MOM6_',
+  forecast_path <- here::here(paste0(
+    'SDMs/Data/MOM6/raw_MOM6_',
     x,
     '_forecast_r20250925_i202501_global_average.tif'
-  )
+  ))
   forecast <- terra::rast(forecast_path)
 
   #raw exposure
@@ -106,14 +106,14 @@ for (x in var.names) {
   )
   terra::writeRaster(
     raw_exp,
-    filename = paste0(
-      './RawExposure/Data/',
+    filename = here::here(paste0(
+      'Exposure/RawExposure/Data/',
       x,
       '_rawexposure_r20250925_i202501_r20250715_',
       min(yrs),
       max(yrs),
       '_global.tif'
-    ),
+    )),
     overwrite = T
   )
 
@@ -124,14 +124,14 @@ for (x in var.names) {
   ) #if x is one of these names, set flip to F; if not, flip will be T
   terra::writeRaster(
     ranked_exp,
-    filename = paste0(
-      './RawExposure/Data/',
+    filename = here::here(paste0(
+      'Exposure/RawExposure/Data/',
       x,
       '_rankedexposure_r20250925_i202501_r20250715_',
       min(yrs),
       max(yrs),
       '_global.tif'
-    ),
+    )),
     overwrite = T
   )
 }
@@ -467,7 +467,9 @@ stat_areas <- terra::vect(here::here(
 
 #get species/stocks/polygons lists
 #NEFMC list
-nefmc <- read.csv('NEFMC_species_stock_assessment_areas.csv')
+nefmc <- read.csv(here::here(
+  "shpfiles/species_stock_areas/NEFMC_species_stock_assessment_areas.csv"
+))
 #fix some names to match spp.list since that is what the directories are based out of
 nefmc$COMMON_NAME <- replace(
   nefmc$COMMON_NAME,
@@ -508,18 +510,24 @@ nefmc <- nefmc[-which(nefmc$COMMON_NAME == 'Black seabass'), ]
 nefmc$Name <- gsub(' ', '', nefmc$COMMON_NAME)
 
 #Black Sea Bass from MAFMC
-bsb <- read.csv('BSB_Assessment_StockAreas.csv')
+bsb <- read.csv(here::here(
+  "shpfiles/species_stock_areas/BSB_Assessment_StockAreas.csv"
+))
 #add/rename columns to bsb to match nefmc
 bsb$Name <- 'Blackseabass'
 bsb$AREA <- bsb$STOCK_AREA
 bsb$ASSESSMENT_STOCK_AREA <- bsb$STOCK_ABBREV
 
 ##tautog and lobsters from ASFMC
-tautog <- read.csv("CAMS stat areas tautog.csv")
+tautog <- read.csv(here::here(
+  "shpfiles/species_stock_areas/CAMS stat areas tautog.csv"
+))
 tautog$ASSESSMENT_STOCK_AREA <- tautog$SPECIES_ESTIMATION_REGION
 tautog$Name <- 'Tautog'
 
-lob <- read.csv('LengthWtByStatArea_Lobster.csv')
+lob <- read.csv(here::here(
+  "shpfiles/species_stock_areas/LengthWtByStatArea_Lobster.csv"
+))
 lob$AREA <- lob$Statarea
 lob$Name <- "AmericanLobster"
 lob$ASSESSMENT_STOCK_AREA <- lob$Stocks
@@ -795,18 +803,5 @@ for (x in 1:nrow(spp.list)) {
   )
   print(x)
 }
-
-## make exposure summary tables
-make_exposure_table(
-  species = spp.list$Name,
-  forecast_release = 'r20250925',
-  forecast_init = 'i202501',
-  hindcast_release = 'r20250715',
-  hindcast_yr_range = '20142023',
-  variable_df = varDF,
-  stock_key = stock_key,
-  stock_order = ns_stocks,
-  table_dir = './Summary_Tables/'
-)
 
 ##################################

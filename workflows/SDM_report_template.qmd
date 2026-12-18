@@ -9,9 +9,11 @@ params:
   mTab: null
   n_pres: 0
   n_abs: 0
-  weight_plot_pdf: ""
   imp_plot_pdf: ""
   results_pdf: ""
+  results_decade1_pdf: ""
+  results_decade2_pdf: ""
+  results_decade3_pdf: ""
   resid_hist: ""
   resid_map: ""
 format:
@@ -42,6 +44,37 @@ if(file.exists(params$results_pdf)) {
 ```
 
 \newpage
+
+## Annual Mean Model Predictions from 1993-2023
+
+## 1993-2002
+```{r, echo=FALSE, out.width="80%", fig.align='center'}
+if(file.exists(params$results_pdf)) {
+  knitr::include_graphics(params$results_decade1_pdf)
+} else {
+  cat("Plot not found")
+}
+```
+
+## 2003-2012
+
+```{r, echo=FALSE, out.width="80%", fig.align='center'}
+if(file.exists(params$results_pdf)) {
+  knitr::include_graphics(params$results_decade2_pdf)
+} else {
+  cat("Plot not found")
+}
+```
+
+## 2013-2023
+
+```{r, echo=FALSE, out.width="80%", fig.align='center'}
+if(file.exists(params$results_pdf)) {
+  knitr::include_graphics(params$results_decade3_pdf)
+} else {
+  cat("Plot not found")
+}
+```
 
 ## Model Residuals from 1993-2023
 

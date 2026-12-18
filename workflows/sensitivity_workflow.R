@@ -9,13 +9,13 @@ here::i_am(
 library(spatialcva)
 library(parallel)
 
-setwd(here::here("Sensitivity"))
-
 ##################################
 ##### PRELIMINARY ANALYSIS #######
 ##################################
 ### PRELIMINARY SCORES
-sens <- read.csv('./Preliminary/cva2.0_sensitivity_prelim_raw_scores.csv') #load in final csv file
+sens <- read.csv(here::here(
+  'Sensitivity/Preliminary/cva2.0_sensitivity_prelim_raw_scores.csv'
+)) #load in final csv file
 sens <- sens[sens$Attributes != 'Exposure Factor', ] #make sure that only sensitivity is included - expert scores were only used in sensitivity for CVA2.0 but this just makes sure there aren't any empty columns
 
 #create list of data.frames for each species/stock
@@ -30,43 +30,45 @@ sensitivity.bootstrap <- lapply(
   calculate_sensitivity,
   bootstrap = T
 ) #we have ~1/2 of the species as 1.0 so in theory this should take ~30 minutes in sequence or ~10 in parallel based on above tests
+sensitivity <- do.call(rbind, species.sensitivity)
+
+#subset to just total column for certainty calculation
+sensitivity.boot <- lapply(sensitivity.bootstrap, `[[`, "Total Sensitivity")
 
 #get certainty
 sensitivity.certainty <- mapply(
-  calculate_sensitivity_certainty,
-  sensitivity.bootstrap,
-  species.sensitivity,
+  calculate_bootstrap_certainty,
+  sensitivity.boot,
+  sensitivity$`Total Sensitivity`,
   SIMPLIFY = F
 )
-sensitivityDF <- do.call(rbind, sensitivity.certainty)
-write.csv(sensitivityDF, './Preliminary/sensitivity_2_0_prelim_scores.csv') #save results
+sensitivityDF <- as.data.frame(do.call(rbind, sensitivity.certainty))
+sensitivityDF <- cbind(sensitivity, sensitivityDF$Certainty)
+names(sensitivityDF)[ncol(sensitivityDF)] <- 'Certainty'
+write.csv(
+  sensitivityDF,
+  here::here('Sensitivity/Preliminary/sensitivity_2_0_prelim_scores.csv')
+) #save results
 
 ## make data.quality spreadsheet
 dq <- lapply(species.data.list, calculate_data_quality)
 attributeDQ <- do.call(rbind, dq)
-write.csv(attributeDQ, './Preliminary/data_quality_2_0_prelim_scores.csv') #save results
+write.csv(
+  attributeDQ,
+  here::here('Sensitivity/Preliminary/data_quality_2_0_prelim_scores.csv')
+) #save results
 
 #####make materials for discussions
-
-#individual scorer reports - one pdf per scorer
-makereport_scorerbarplots(
+make_sensitivity_barplots(
   data = sens,
   species = unique(sens$Stock.Name),
-  plots.folder.name = './Preliminary/Individual_Scorer_Barplots',
-  sensitivity = T,
-  plotDataQuality = T,
-  preliminary = T
-)
-
-#all barplots report - a single pdf with all barplots, one page per species
-makereport_sensitivitybarplots(
-  data = sens,
-  species = unique(sens$Stock.Name),
-  plots.file.name = './Preliminary/Scorer_Barplots_2_0.pdf',
-  sensitivity = T,
-  plotDataQuality = T,
-  preliminary = T,
-  plotLegend = F
+  plots_name = here::here('Sensitivity/Preliminary/Scorer_Barplots_2_0'),
+  sensitivity = TRUE,
+  plot_data_quality = FALSE,
+  plot_legend = TRUE,
+  preliminary = TRUE,
+  scorer = TRUE,
+  scorer_dir = here::here('Sensitivity/Preliminary/Individual_Scorer_Barplots')
 )
 
 ##################################
@@ -75,7 +77,9 @@ makereport_sensitivitybarplots(
 ##### FINAL ANALYSIS #############
 ##################################
 
-sens <- read.csv('./Final/cva2.0_sensitivity_final_raw_scores.csv') #load in final csv file
+sens <- read.csv(here::here(
+  'Sensitivity/Final/cva2.0_sensitivity_final_raw_scores.csv'
+)) #load in final csv file
 sens <- sens[sens$Attributes != 'Exposure Factor', ] #make sure that only sensitivity is included - expert scores were only used in sensitivity for CVA2.0 but this just makes sure there aren't any empty columns
 
 #data cleaning
@@ -109,15 +113,21 @@ sensitivity.bootstrap <- lapply(
   calculate_sensitivity,
   bootstrap = T
 ) #takes about an hour for 42 species
+sensitivity <- do.call(rbind, species.sensitivity)
+
+#subset to just total column for certainty calculation
+sensitivity.boot <- lapply(sensitivity.bootstrap, `[[`, "Total Sensitivity")
 
 #get certainty
 sensitivity.certainty <- mapply(
-  calculate_sensitivity_certainty,
-  sensitivity.bootstrap,
-  species.sensitivity,
+  calculate_bootstrap_certainty,
+  sensitivity.boot,
+  sensitivity$`Total Sensitivity`,
   SIMPLIFY = F
 )
-sensitivityDF <- do.call(rbind, sensitivity.certainty)
+sensitivityDF <- as.data.frame(do.call(rbind, sensitivity.certainty))
+sensitivityDF <- cbind(sensitivity, sensitivityDF$Certainty)
+names(sensitivityDF)[ncol(sensitivityDF)] <- 'Certainty'
 
 ##calculate "global" sensitivities for species with multiple stocks
 sensG <- sens[!is.na(sens$Stock), ] #remove species with Stock == NA to subset to only species that had stocks
@@ -134,15 +144,21 @@ sensitivity.bootstrap <- lapply(
   calculate_sensitivity,
   bootstrap = T
 ) #takes about an hour for 42 species
+sensitivity <- do.call(rbind, species.sensitivity)
+
+#subset to just total column for certainty calculation
+sensitivity.boot <- lapply(sensitivity.bootstrap, `[[`, "Total Sensitivity")
 
 #get certainty
 sensitivity.certainty <- mapply(
-  calculate_sensitivity_certainty,
-  sensitivity.bootstrap,
-  species.sensitivity,
+  calculate_bootstrap_certainty,
+  sensitivity.boot,
+  sensitivity$`Total Sensitivity`,
   SIMPLIFY = F
 )
-sensitivityG <- do.call(rbind, sensitivity.certainty)
+sensitivityG <- as.data.frame(do.call(rbind, sensitivity.certainty))
+sensitivityG <- cbind(sensitivity, sensitivityG$Certainty)
+names(sensitivityG)[ncol(sensitivityG)] <- 'Certainty'
 
 #add 'global' tag to sensitivityG to merge
 rownames(sensitivityG) <- paste(rownames(sensitivityG), 'global', sep = '-')
@@ -152,7 +168,10 @@ sensitivity <- rbind(sensitivityDF, sensitivityG)
 sensitivity <- sensitivity[order(rownames(sensitivity)), ]
 
 #save
-write.csv(sensitivity, './Final/sensitivity_2_0_final_scores_v2.csv') #save results
+write.csv(
+  sensitivity,
+  here::here('Sensitivity/Final/sensitivity_2_0_final_scores_v2.csv')
+) #save results
 
 ##### make data.quality spreadsheet
 #by stocks
@@ -186,92 +205,10 @@ rownames(attributeG) <- paste(rownames(attributeG), 'global', sep = '-')
 attribute <- rbind(attributeDQ, attributeG)
 attribute <- attribute[order(rownames(attribute)), ]
 
-write.csv(attribute, './Final/data_quality_2_0_final_scores_v2.csv') #save results
-
-#####reports
-#barplot reports aren't needed for final results, so just make the final tables for species narratives
-
-#make sensitivity tables
-#reload things in if they aren't in already
-sens <- read.csv(here::here(
-  'Sensitivity/Final/cva2.0_sensitivity_final_raw_scores.csv'
-)) #load in final csv file
-sens <- sens[sens$Attributes != 'Exposure Factor', ] #make sure that only sensitivity is included - expert scores were only used in sensitivity for CVA2.0 but this just makes sure there aren't any empty columns
-sens$Stock.Name <- replace(
-  sens$Stock.Name,
-  sens$Stock.Name == 'Short-finned squid',
-  'Short finned squid'
-)
-sens$Stock.Name <- replace(
-  sens$Stock.Name,
-  sens$Stock.Name == 'Long-finned squid',
-  'Long finned squid'
-)
-sens$Stock.Name <- replace(
-  sens$Stock.Name,
-  sens$Stock.Name == "Smooth dogfish shark-Atlantic",
-  'Smooth dogfish'
-)
-sens <- split_species_stocks(sens, 'Stock.Name')
-
-##calculate "global" sensitivities for species with multiple stocks
-sensG <- sens[!is.na(sens$Stock), ] #remove species with Stock == NA to subset to only species that had stocks
-sensG$Stock.Name <- paste(sensG$Species, 'global', sep = '-')
-sensG$Stock <- 'global'
-
-sensAll <- rbind(sens, sensG)
-sensAll$Species <- gsub('/', ' ', sensAll$Species)
-
-sensitivityDF <- read.csv(here::here(
-  'Sensitivity/Final/sensitivity_2_0_final_scores_v2.csv'
-))
-colnames(sensitivityDF)[1] <- 'Stock.Name'
-sensitivityDF <- split_species_stocks(sensitivityDF, 'Stock.Name')
-sensitivityDF$Species <- gsub('/', ' ', sensitivityDF$Species)
-
-attributeDQ <- read.csv(here::here(
-  'Sensitivity/Final/data_quality_2_0_final_scores_v2.csv'
-))
-colnames(attributeDQ)[1] <- 'Stock.Name'
-attributeDQ <- split_species_stocks(attributeDQ, 'Stock.Name')
-attributeDQ$Species <- gsub('/', ' ', attributeDQ$Species)
-
-clean_attributes <- unique(sens$Attribute.Name)
-clean_attributes[5] <- 'Historical Variability in Temperature'
-
-ns_stocks <- c(
-  'global',
-  'Northern',
-  'Eastern Gulf of Maine',
-  'Western Gulf of Maine',
-  'Gulf of Maine',
-  'Gulf of Maine/Georges Bank',
-  'Georges Bank',
-  'Gulf of Maine/Cape Cod',
-  'Southern New England',
-  'MA/RI',
-  'NJ/NY',
-  'Southern New England/Mid-Atlantic',
-  'Long Island Sound',
-  'Mid Atlantic Bight',
-  'DE/MA/VA',
-  'Southern'
-)
-
-make_sensitivity_table(
-  species = unique(sensAll$Species),
-  species_col = 'Species',
-  stock_col = 'Stock',
-  total_sens_col = 'Total.Sensitivity',
-  certainty_col = 'Certainty',
-  attribute_names_raw = colnames(sensitivityDF)[4:15],
-  attribute_names_clean = clean_attributes,
-  stock_order = ns_stocks,
-  raw_data = sensAll,
-  sensitivity = sensitivityDF,
-  data_quality = attributeDQ,
-  table_dir = './Final/Summary_Tables/'
-)
+write.csv(
+  attribute,
+  here::here('Sensitivity/Final/data_quality_2_0_final_scores_v2.csv')
+) #save results
 
 #### make rasters for vulnerability calculation
 #get bathymetry for masking
@@ -333,28 +270,26 @@ for (x in 1:length(unique(sensitivityDF$Species))) {
 
   if (!is.na(fname)) {
     #load a exposure raster to use as a template
-    template <- terra::rast(paste0(
-      file.path(
-        here::here('Exposure'),
+    template <- terra::rast(
+      here::here(
+        'Exposure',
         fname,
         'Data',
         'total_exposure_map_all_var_r20250925_i202501_r20250715_20142023.tif'
       )
-    ))
+    )
 
     #load stocks if available
     if (
-      file.exists(here::here(paste0(
+      file.exists(here::here(
         'shpfiles/species_stock_areas/',
-        gsub(" ", '', unique(sensitivityDF$Species)[x]),
-        '.shp'
-      )))
+        paste0(gsub(" ", '', unique(sensitivityDF$Species)[x]), '.shp')
+      ))
     ) {
-      stocks <- terra::vect(here::here(paste0(
+      stocks <- terra::vect(here::here(
         'shpfiles/species_stock_areas/',
-        gsub(" ", '', unique(sensitivityDF$Species)[x]),
-        '.shp'
-      )))
+        paste0(gsub(" ", '', unique(sensitivityDF$Species)[x]), '.shp')
+      ))
     } else {
       stocks <- NULL
     }
@@ -374,17 +309,19 @@ for (x in 1:length(unique(sensitivityDF$Species))) {
 
     #load stocks if available
     if (
-      file.exists(paste0(
-        '../shpfiles/species_stock_areas/',
-        gsub(' ', '', unique(sensitivityDF$Species)[x]),
-        '.shp'
-      ))
+      file.exists(
+        here::here(
+          'shpfiles/species_stock_areas/',
+          paste0(gsub(' ', '', unique(sensitivityDF$Species)[x]), '.shp')
+        )
+      )
     ) {
-      stocks <- terra::vect(paste0(
-        '../shpfiles/species_stock_areas/',
-        gsub(' ', '', unique(sensitivityDF$Species)[x]),
-        '.shp'
-      ))
+      stocks <- terra::vect(
+        here::here(
+          'shpfiles/species_stock_areas/',
+          paste0(gsub(' ', '', unique(sensitivityDF$Species)[x]), '.shp')
+        )
+      )
     } else {
       stocks <- NULL
     }
@@ -404,8 +341,8 @@ for (x in 1:length(unique(sensitivityDF$Species))) {
 
     terra::writeRaster(
       x = srast,
-      filename = paste0(
-        here::here('Sensitivity/Final/rasters'),
+      filename = here::here(
+        'Sensitivity/Final/rasters',
         paste0(
           '/',
           gsub(" ", '', unique(sensitivityDF$Species)[x]),
@@ -479,29 +416,29 @@ sensitivityDF$Species <- replace(
 
 for (x in 1:length(unique(sensitivityDF$Species))) {
   #load it in
-  srast <- terra::rast(paste0(
-    here::here('Sensitivity/Final/rasters'),
-    paste0(
-      '/',
-      gsub(" ", '', unique(sensitivityDF$Species)[x]),
-      '_',
-      'sensitivity_2.0.tif'
+  srast <- terra::rast(
+    here::here(
+      'Sensitivity/Final/rasters',
+      paste0(
+        '/',
+        gsub(" ", '', unique(sensitivityDF$Species)[x]),
+        '_',
+        'sensitivity_2.0.tif'
+      )
     )
-  ))
+  )
 
   #load stocks if available
   if (
-    file.exists(here::here(paste0(
+    file.exists(here::here(
       'shpfiles/species_stock_areas/',
-      gsub(" ", '', unique(sensitivityDF$Species)[x]),
-      '.shp'
-    )))
+      paste0(gsub(" ", '', unique(sensitivityDF$Species)[x]), '.shp')
+    ))
   ) {
-    stocks <- terra::vect(here::here(paste0(
+    stocks <- terra::vect(here::here(
       'shpfiles/species_stock_areas/',
-      gsub(" ", '', unique(sensitivityDF$Species)[x]),
-      '.shp'
-    )))
+      paste0(gsub(" ", '', unique(sensitivityDF$Species)[x]), '.shp')
+    ))
   } else {
     stocks <- NULL
   }
@@ -512,10 +449,9 @@ for (x in 1:length(unique(sensitivityDF$Species))) {
     metric = 'sensitivity',
     stocks = stocks,
     stock_key = stock_key,
-    fig_name = paste0(
-      here::here('Sensitivity/Final/rasters'),
+    fig_name = here::here(
+      'Sensitivity/Final/rasters',
       paste0(
-        '/',
         gsub(" ", '', unique(sensitivityDF$Species)[x]),
         '_',
         'sensitivity_2.0'

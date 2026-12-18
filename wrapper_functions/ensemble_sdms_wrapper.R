@@ -4,7 +4,6 @@
 #' @param spp Species name to add to log files and save data to correct directory (see vignette for recommended directory set up)
 #' @param models Component model names to use in the ensemble. must match the names of files in the evaluations folder
 #' @param training_years,test_years vectors with lengths equal to 2, indicating the maximum and minimum years that identify the desired training and test datasets
-#' @param short_names a vector of shorthand names for variable to help pull desired environmental data based on naming convention
 #' @param release release code for MOM6 data. Helps pull correct training/test dataset associated with the MOM6 data with the same name
 #' @param spatial_temporal TRUE/FALSE to determine method for normalizing. Helps pull correct training/test dataset associated with the MOM6 data with the same name
 #' @param mask_bathy TRUE/FALSE indicating whether or not bathymetry data was used as a mask for raw data before normalization. Helps pull correct training/test dataset associated with the MOM6 data with the same name
@@ -18,7 +17,6 @@ ensemble_sdms_wrapper <- function(
   spp,
   training_years,
   test_years,
-  dyn_names,
   release,
   spatial_temporal,
   mask_bathy,
@@ -39,20 +37,25 @@ ensemble_sdms_wrapper <- function(
       corr_suffix <- if (rm_corr) "rmcorr" else ""
 
       # Define standard paths
-      spp_dir <- file.path(here::here("SDMs"), spp)
-      model_path <- file.path(spp_dir, 'model_output', 'models', 'ENSEMBLE.rds')
-      importance_path <- file.path(
+      spp_dir <- here::here("SDMs", spp)
+      model_path <- here::here(
+        spp_dir,
+        'model_output',
+        'models',
+        'ENSEMBLE.rds'
+      )
+      importance_path <- here::here(
         spp_dir,
         'model_output',
         'importance',
         'ENSEMBLE.rds'
       )
-      predictions_path <- file.path(
+      predictions_path <- here::here(
         spp_dir,
         'output_rasters',
         paste0('ENSEMBLE_hindcast_', release, '_', bathy_suffix, suffix, '.tif')
       )
-      evaluation_path <- file.path(
+      evaluation_path <- here::here(
         spp_dir,
         'model_output',
         'eval_metrics',
@@ -60,13 +63,25 @@ ensemble_sdms_wrapper <- function(
       )
 
       # Set up the logger to output to your specific file
-      log_file <- file.path(here::here("SDMs"), 'logs', 'ensemble.log')
-      log_appender(appender_file(log_file))
+      #check for log directory
+      if (
+        !dir.exists(
+          here::here("SDMs", 'logs')
+        )
+      ) {
+        dir.create(
+          here::here("SDMs", 'logs'),
+          recursive = TRUE
+        )
+      }
 
-      log_info("Making {spp} ensemble")
+      log_file <- here::here("SDMs", 'logs', 'ensemble.log')
+      logger::log_appender(appender_file(log_file))
+
+      logger::log_info("Making {spp} ensemble")
 
       # Load training data
-      training_name <- file.path(
+      training_name <- here::here(
         spp_dir,
         paste0(
           'training_',
@@ -83,7 +98,7 @@ ensemble_sdms_wrapper <- function(
           '.csv'
         )
       )
-      test_name <- file.path(
+      test_name <- here::here(
         spp_dir,
         paste0(
           'test_',
@@ -102,7 +117,7 @@ ensemble_sdms_wrapper <- function(
       )
 
       if (!file.exists(training_name) | !file.exists(test_name)) {
-        log_error("Data file missing for species: {spp}")
+        logger::log_error("Data file missing for species: {spp}")
         stop("Aborting: training or test dataset not found.")
       }
       dfT <- read.csv(file.path(training_name))
@@ -113,16 +128,16 @@ ensemble_sdms_wrapper <- function(
       model_exists <- file.exists(model_path)
 
       if (skip && model_exists) {
-        log_warn(
+        logger::log_warn(
           "Ensemble model file already exists for {spp}. Skipping model generation."
         )
-        load(model_path)
+        mod <- readRDS(model_path)
       } else {
-        log_info("Building ensemble model for {spp}...")
+        logger::log_info("Building ensemble model for {spp}...")
 
         #Put together preds
         mod.preds <- dir(
-          file.path(spp_dir, 'output_rasters'),
+          here::here(spp_dir, 'output_rasters'),
           full.names = T,
           pattern = paste0(
             '_hindcast_',
@@ -161,7 +176,7 @@ ensemble_sdms_wrapper <- function(
         #put together weights
         #load in AUCs
         evalFlist <- dir(
-          file.path(here::here("SDMs"), spp, 'model_output', 'eval_metrics'),
+          here::here("SDMs", spp, 'model_output', 'eval_metrics'),
           pattern = '.rds',
           full.names = T
         )
@@ -171,7 +186,7 @@ ensemble_sdms_wrapper <- function(
 
         eval <- vector(length = length(evalFlist))
         for (y in 1:length(evalFlist)) {
-          load(evalFlist[y])
+          ev <- readRDS(evalFlist[y])
           eval[y] <- ev
         }
         #rescale using gini index to get scores between 0-1 rather than 0.5 and 1
@@ -179,14 +194,9 @@ ensemble_sdms_wrapper <- function(
 
         #generate weights
         weights <- gini / sum(gini) #we need to make weights like this since AUC bigger = better; whereas RMSE smaller = better
-        save(
+        saveRDS(
           weights,
-          file = file.path(
-            here::here("SDMs"),
-            spp,
-            'model_output',
-            'ensemble_weights.rds'
-          )
+          file = here::here("SDMs", spp, 'model_output', 'ensemble_weights.rds')
         )
 
         # Wrap model building in tryCatch to log errors cleanly
@@ -199,7 +209,7 @@ ensemble_sdms_wrapper <- function(
             )
           },
           error = function(e) {
-            log_error("Failed to build ensemble for {spp}: {e$message}")
+            logger::log_error("Failed to build ensemble for {spp}: {e$message}")
             return(NULL)
           }
         )
@@ -209,8 +219,8 @@ ensemble_sdms_wrapper <- function(
           return(NULL)
         }
 
-        save(mod, file = model_path)
-        log_info("Ensemble successfully saved to {model_path}")
+        saveRDS(mod, file = model_path)
+        logger::log_info("Ensemble successfully saved to {model_path}")
       }
 
       # ==========================================================
@@ -219,24 +229,21 @@ ensemble_sdms_wrapper <- function(
       predictions_exists <- file.exists(predictions_path)
 
       if (skip && predictions_exists) {
-        log_warn(
+        logger::log_warn(
           "Ensemble predictions already exist for {spp}. Skipping calculation."
         )
       } else {
-        log_info("Predicting Ensemble for {spp}...")
+        logger::log_info("Predicting Ensemble for {spp}...")
 
         if (!exists("weights")) {
-          load(file.path(
-            here::here("SDMs"),
-            spp,
-            'model_output',
-            'ensemble_weights.rds'
-          ))
+          readRDS(
+            here::here("SDMs", spp, 'model_output', 'ensemble_weights.rds')
+          )
         }
 
         #load in prediction rasters from other models
         mod.preds <- dir(
-          file.path(spp_dir, 'output_rasters'),
+          here::here(spp_dir, 'output_rasters'),
           full.names = T,
           pattern = paste0(
             '_hindcast_',
@@ -275,7 +282,7 @@ ensemble_sdms_wrapper <- function(
         }
 
         terra::writeRaster(preds, file = predictions_path, overwrite = T)
-        log_info(
+        logger::log_info(
           "ensemble predictions for {spp} successfully saved to {predictions_path}"
         )
       }
@@ -286,11 +293,11 @@ ensemble_sdms_wrapper <- function(
       evaluation_exists <- file.exists(evaluation_path)
 
       if (skip && evaluation_exists) {
-        log_warn(
+        logger::log_warn(
           "Ensemble has already been evaluated for {spp}. Skipping calculation."
         )
       } else {
-        log_info("Evaluating ensemble for {spp}...")
+        logger::log_info("Evaluating ensemble for {spp}...")
 
         if (!exists("preds")) {
           preds <- terra::rast(predictions_path)
@@ -308,7 +315,9 @@ ensemble_sdms_wrapper <- function(
             )
           },
           error = function(e) {
-            log_error("Failed to evaluate ensemble for {spp}: {e$message}")
+            logger::log_error(
+              "Failed to evaluate ensemble for {spp}: {e$message}"
+            )
             return(NULL)
           }
         )
@@ -317,8 +326,8 @@ ensemble_sdms_wrapper <- function(
           return(NULL)
         }
 
-        save(ev, file = evaluation_path)
-        log_info(
+        saveRDS(ev, file = evaluation_path)
+        logger::log_info(
           "Ensemble evaluation for {spp} successfully saved to {evaluation_path}"
         )
       }
@@ -327,7 +336,7 @@ ensemble_sdms_wrapper <- function(
     },
     error = function(e) {
       # Catches any unexpected base R errors not caught inside individual steps
-      log_error("Unexpected error in wrapper for {spp}: {e$message}")
+      logger::log_error("Unexpected error in wrapper for {spp}: {e$message}")
       return(NULL)
     }
   )

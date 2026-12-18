@@ -7,12 +7,9 @@
 here::i_am('workflows/READ-EDAB-CVA2.0-Workflows/workflows/sdm_workflow.R')
 
 ### set working directory
-setwd('/home/kgallagher/ClimateVulnerabilityAssessment2.0/SDMs')
-#setwd('/home/oneapi/ClimateVulnerabilityAssessment2.0/SDMs')
+setwd(here::here('SDMs'))
 
 ### load package
-#library(devtools)
-#devtools::load_all('~/ClimateVulnerabilityAssessment2.0/functions/READ-EDAB-CVA2.0')
 library(spatialcva)
 
 #load additional packages needed for workflows
@@ -21,57 +18,47 @@ library(furrr)
 library(logger)
 
 #create species folders and appropriate subfolders
-spp.list <- read.csv('spp_list.csv')
+spp.list <- read.csv(here::here('SDMs/spp_list.csv'))
 spp.list$Name <- gsub(' ', '', spp.list$Common.Name)
 spp.list <- spp.list[-42, ]
 
 #make directory for each species if it doesn't exist; if directory exists, it is not changed
 for (x in 1:nrow(spp.list)) {
-  dir.create(file.path(here::here('SDMs'), spp.list$Name[x]), showWarnings = T) #main folder
+  dir.create(here::here('SDMs', spp.list$Name[x]), showWarnings = T) #main folder
   dir.create(
-    file.path(here::here("SDMs"), spp.list$Name[x], 'input_csvs'),
+    here::here("SDMs", spp.list$Name[x], 'input_csvs'),
     showWarnings = T
   )
   dir.create(
-    file.path(here::here("SDMs"), spp.list$Name[x], 'output_rasters'),
+    here::here("SDMs", spp.list$Name[x], 'output_rasters'),
     showWarnings = T
   ) #output data folder
   dir.create(
-    file.path(here::here("SDMs"), spp.list$Name[x], 'model_output'),
+    here::here("SDMs", spp.list$Name[x], 'model_output'),
     showWarnings = T
   ) #model_output folder
   dir.create(
-    file.path(here::here("SDMs"), spp.list$Name[x], 'model_output', 'models'),
+    here::here("SDMs", spp.list$Name[x], 'model_output', 'models'),
     showWarnings = T
   ) #model_output/models folder
   dir.create(
-    file.path(here::here("SDMs"), spp.list$Name[x], 'model_output', 'cvs'),
+    here::here("SDMs", spp.list$Name[x], 'model_output', 'cvs'),
     showWarnings = T
   ) #model_output/cvs folder
   dir.create(
-    file.path(here::here("SDMs"), spp.list$Name[x], 'model_output', 'preds'),
+    here::here("SDMs", spp.list$Name[x], 'model_output', 'preds'),
     showWarnings = T
   ) #model_output/preds folder
   dir.create(
-    file.path(
-      here::here("SDMs"),
-      spp.list$Name[x],
-      'model_output',
-      'eval_metrics'
-    ),
+    here::here("SDMs", spp.list$Name[x], 'model_output', 'eval_metrics'),
     showWarnings = T
   ) #model_output/eval_metrics folder
   dir.create(
-    file.path(
-      here::here("SDMs"),
-      spp.list$Name[x],
-      'model_output',
-      'importance'
-    ),
+    here::here("SDMs", spp.list$Name[x], 'model_output', 'importance'),
     showWarnings = T
   ) #model_output/importance folder
   dir.create(
-    file.path(here::here("SDMs"), spp.list$Name[x], 'figures'),
+    here::here("SDMs", spp.list$Name[x], 'figures'),
     showWarnings = T
   ) #model_output folder
 }
@@ -93,7 +80,7 @@ surv <- standardize_fisheries_data(
   ),
   yr_range = c(1993, 2023)
 )
-write.csv(surv, './Data/csvs/standardized/Survey_1993_2023.csv')
+write.csv(surv, here::here('SDMs/Data/csvs/standardized/Survey_1993_2023.csv'))
 
 #observer data - needs VPN
 obs <- standardize_fisheries_data(
@@ -104,13 +91,15 @@ obs <- standardize_fisheries_data(
   ),
   yr_range = c(1993, 2023)
 )
-write.csv(obs, './Data/csvs/standardized/Observer_1993_2023.csv')
+write.csv(obs, here::here('SDMs/Data/csvs/standardized/Observer_1993_2023.csv'))
 
 ## State run surveys
 #maine/new hampshire
 menh <- standardize_fisheries_data(
   data_type = 'CSV',
-  csv = "./Data/csvs/raw/MaineDMR_Trawl_Survey_Tow_Catch_2025-07-17.csv",
+  csv = here::here(
+    'SDMs/Data/csvs/raw/MaineDMR_Trawl_Survey_Tow_Catch_2025-07-17.csv'
+  ),
   csv_columns = c(
     'towID',
     'Start_Longitude',
@@ -121,21 +110,21 @@ menh <- standardize_fisheries_data(
   ),
   yr_range = c(1993, 2023)
 )
-write.csv(menh, './Data/csvs/standardized/MENH_1993_2023.csv')
+write.csv(menh, here::here('SDMs/Data/csvs/standardized/MENH_1993_2023.csv'))
 
 #mass
 mass <- standardize_fisheries_data(
   data_type = 'CSV',
-  csv = "./Data/csvs/raw/MABottom_Trawl_02_2026.csv",
+  csv = here::here('SDMs/Data/csvs/raw/MABottom_Trawl_02_2026.csv'),
   csv_columns = c('towID', 'Lon', 'Lat', 'Date', 'Num', 'SCI_NAME'),
   yr_range = c(1993, 2023)
 )
-write.csv(mass, './Data/csvs/standardized/MA_1993_2023.csv')
+write.csv(mass, here::here('SDMs/Data/csvs/standardized/MA_1993_2023.csv'))
 
 #new jersey
 nj <- standardize_fisheries_data(
   data_type = 'CSV',
-  csv = "./Data/csvs/raw/NJOT_Tow_Catch_2025-07-01.csv",
+  csv = here::here('SDMs/Data/csvs/raw/NJOT_Tow_Catch_2025-07-01.csv'),
   csv_columns = c(
     'TOW_ID',
     'START_LON',
@@ -146,12 +135,12 @@ nj <- standardize_fisheries_data(
   ),
   yr_range = c(1993, 2023)
 )
-write.csv(nj, './Data/csvs/standardized/NJ_1993_2023.csv')
+write.csv(nj, here::here('SDMs/Data/csvs/standardized/NJ_1993_2023.csv'))
 
 #ct
 ct <- standardize_fisheries_data(
   data_type = 'CSV',
-  csv = "./Data/csvs/raw/CT_Tow_Catch_Feb_2026.csv",
+  csv = here::here('SDMs/Data/csvs/raw/CT_Tow_Catch_Feb_2026.csv'),
   csv_columns = c(
     'Sample.Number',
     'Longitude',
@@ -162,21 +151,21 @@ ct <- standardize_fisheries_data(
   ),
   yr_range = c(1993, 2023)
 )
-write.csv(ct, './Data/csvs/standardized/CT_1993_2023.csv')
+write.csv(ct, here::here('SDMs/Data/csvs/standardized/CT_1993_2023.csv'))
 
 #delaware
 de <- standardize_fisheries_data(
   data_type = 'CSV',
-  csv = "./Data/csvs/raw/DE_Tow_Catch_2025-07-18.csv",
+  csv = here::here('SDMs/Data/csvs/raw/DE_Tow_Catch_2025-07-18.csv'),
   csv_columns = c('towID', 'LONDD', 'LATDD', 'date', 'number', 'SCI_NAME'),
   yr_range = c(1993, 2023)
 )
-write.csv(de, './Data/csvs/standardized/DE_1993_2023.csv')
+write.csv(de, here::here('SDMs/Data/csvs/standardized/DE_1993_2023.csv'))
 
 #neamap
 neamap <- standardize_fisheries_data(
   data_type = 'CSV',
-  csv = "./Data/csvs/raw/NEAMAP_Tow_Catch_Feb2026.csv",
+  csv = here::here('SDMs/Data/csvs/raw/NEAMAP_Tow_Catch_Feb2026.csv'),
   csv_columns = c(
     'station',
     'lon',
@@ -187,22 +176,25 @@ neamap <- standardize_fisheries_data(
   ),
   yr_range = c(1993, 2023)
 )
-write.csv(neamap, './Data/csvs/standardized/NEAMAP_1993_2023.csv')
+write.csv(
+  neamap,
+  here::here('SDMs/Data/csvs/standardized/NEAMAP_1993_2023.csv')
+)
 
 #ny
 ny <- standardize_fisheries_data(
   data_type = 'CSV',
-  csv = "./Data/csvs/raw/NYDEC_Tow_Catch_Feb2026.csv",
+  csv = here::here('SDMs/Data/csvs/raw/NYDEC_Tow_Catch_Feb2026.csv'),
   csv_columns = c('STATION', 'LONDD', 'LATDD', 'time', 'Presence', 'COM_NAME'),
   yr_range = c(1993, 2023)
 )
-write.csv(ny, './Data/csvs/standardized/NY_1993_2023.csv')
+write.csv(ny, here::here('SDMs/Data/csvs/standardized/NY_1993_2023.csv'))
 
 ####pull in older NEAMAP & MA w/bft
 #neamap
 neamapBFT <- standardize_fisheries_data(
   data_type = 'CSV',
-  csv = "./Data/csvs/raw/NEAMAP_Tow_Catch_2025-09-15-wBFT.csv",
+  csv = here::here('SDMs/Data/csvs/raw/NEAMAP_Tow_Catch_2025-09-15-wBFT.csv'),
   csv_columns = c(
     'station',
     'lon',
@@ -213,30 +205,36 @@ neamapBFT <- standardize_fisheries_data(
   ),
   yr_range = c(1993, 2023)
 )
-write.csv(neamapBFT, './Data/csvs/standardized/NEAMAP.BFT_1993_2023.csv')
+write.csv(
+  neamapBFT,
+  here::here('SDMs/Data/csvs/standardized/NEAMAP.BFT_1993_2023.csv')
+)
 
 #mass
 massBFT <- standardize_fisheries_data(
   data_type = 'CSV',
-  csv = "./Data/csvs/raw/MABottom_Trawl_2025-08-6-wBFT.csv",
+  csv = here::here('SDMs/Data/csvs/raw/MABottom_Trawl_2025-08-6-wBFT.csv'),
   csv_columns = c('towID', 'Lon', 'Lat', 'Date', 'Num', 'SCI_NAME'),
   yr_range = c(1993, 2023)
 )
-write.csv(massBFT, './Data/csvs/standardized/MA.BFT_1993_2023.csv')
+write.csv(
+  massBFT,
+  here::here('SDMs/Data/csvs/standardized/MA.BFT_1993_2023.csv')
+)
 
 ###additional smooth dogfish presences from HMS
 hmsSD <- standardize_fisheries_data(
   data_type = 'CSV',
-  csv = './Data/csvs/raw/HMS_SmoothDogfish_09-12-25.csv',
+  csv = here::here('SDMs/Data/csvs/raw/HMS_SmoothDogfish_09-12-25.csv'),
   csv_columns = c('id', 'LON', 'LAT', 'date', 'pa', 'SCI_NAME'),
   yr_range = c(1993, 2023)
 )
-write.csv(hmsSD, './Data/csvs/standardized/HMS_1993_2023.csv')
+write.csv(hmsSD, here::here('SDMs/Data/csvs/standardized/HMS_1993_2023.csv'))
 
 ##shrimp survey
 shrimp <- standardize_fisheries_data(
   data_type = 'CSV',
-  csv = './Data/csvs/raw/NEFSC_NShrimp_092025.csv',
+  csv = here::here('SDMs/Data/csvs/raw/NEFSC_NShrimp_092025.csv'),
   csv_columns = c(
     'towID',
     'DECDEG_BEGLON',
@@ -247,12 +245,15 @@ shrimp <- standardize_fisheries_data(
   ),
   yr_range = c(1993, 2023)
 )
-write.csv(shrimp, './Data/csvs/standardized/Shrimp_1993_2023.csv')
+write.csv(
+  shrimp,
+  here::here('SDMs/Data/csvs/standardized/Shrimp_1993_2023.csv')
+)
 
 #gom bll
 gom <- standardize_fisheries_data(
   data_type = 'CSV',
-  csv = "./Data/csvs/raw/GOM_BLLS_092025.csv",
+  csv = here::here('SDMs/Data/csvs/raw/GOM_BLLS_092025.csv'),
   csv_columns = c(
     'ID',
     'DECDEG_BEGLON_SET',
@@ -263,12 +264,12 @@ gom <- standardize_fisheries_data(
   ),
   yr_range = c(1993, 2023)
 )
-write.csv(gom, './Data/csvs/standardized/GOM.LL_1993_2023.csv')
+write.csv(gom, here::here('SDMs/Data/csvs/standardized/GOM.LL_1993_2023.csv'))
 
 #GOP
 gop <- standardize_fisheries_data(
   data_type = 'CSV',
-  csv = "./Data/csvs/raw/GOP_092025.csv",
+  csv = here::here('SDMs/Data/csvs/raw/GOP_092025.csv'),
   csv_columns = c(
     'ID',
     'SET_BEGIN_LONG_CONV',
@@ -279,12 +280,12 @@ gop <- standardize_fisheries_data(
   ),
   yr_range = c(1993, 2023)
 )
-write.csv(gop, './Data/csvs/standardized/GOP_1993_2023.csv')
+write.csv(gop, here::here('SDMs/Data/csvs/standardized/GOP_1993_2023.csv'))
 
 #POP
 pop <- standardize_fisheries_data(
   data_type = 'CSV',
-  csv = "./Data/csvs/raw/POP_092025.csv",
+  csv = here::here('SDMs/Data/csvs/raw/POP_092025.csv'),
   csv_columns = c(
     'ID',
     'LONDD',
@@ -295,12 +296,12 @@ pop <- standardize_fisheries_data(
   ),
   yr_range = c(1993, 2023)
 )
-write.csv(pop, './Data/csvs/standardized/POP_1993_2023.csv')
+write.csv(pop, here::here('SDMs/Data/csvs/standardized/POP_1993_2023.csv'))
 
 #logbooks
 log <- standardize_fisheries_data(
   data_type = 'CSV',
-  csv = "./Data/csvs/raw/Logbook_122025.csv",
+  csv = here::here('SDMs/Data/csvs/raw/Logbook_122025.csv'),
   csv_columns = c(
     'TRIPN',
     'LONDD',
@@ -311,12 +312,12 @@ log <- standardize_fisheries_data(
   ),
   yr_range = c(1993, 2023)
 )
-write.csv(log, './Data/csvs/standardized/LOGBOOK_1993_2023.csv')
+write.csv(log, here::here('SDMs/Data/csvs/standardized/LOGBOOK_1993_2023.csv'))
 
 #lps
 lps <- standardize_fisheries_data(
   data_type = 'CSV',
-  csv = "./Data/csvs/raw/LPS_Oct2025.csv",
+  csv = here::here('SDMs/Data/csvs/raw/LPS_Oct2025.csv'),
   csv_columns = c(
     'ID',
     'decdeg_lat',
@@ -327,12 +328,12 @@ lps <- standardize_fisheries_data(
   ),
   yr_range = c(1993, 2023)
 )
-write.csv(lps, './Data/csvs/standardized/LPS_1993_2023.csv')
+write.csv(lps, here::here('SDMs/Data/csvs/standardized/LPS_1993_2023.csv'))
 
 ##clam survey
 clam <- standardize_fisheries_data(
   data_type = 'CSV',
-  csv = './Data/csvs/raw/NEFSC_Clam_072026.csv',
+  csv = here::here('SDMs/Data/csvs/raw/NEFSC_Clam_072026.csv'),
   csv_columns = c(
     'towID',
     'DECDEG_BEGLON',
@@ -343,7 +344,7 @@ clam <- standardize_fisheries_data(
   ),
   yr_range = c(1993, 2023)
 )
-write.csv(clam, './Data/csvs/standardized/Clam_1993_2023.csv')
+write.csv(clam, here::here('SDMs/Data/csvs/standardized/Clam_1993_2023.csv'))
 
 
 ##############################
@@ -395,7 +396,7 @@ var.list <- data.frame(
 
 #load in bathy for masking
 staticR <- terra::rast(
-  '~/ClimateVulnerabilityAssessment2.0/SDMs/Data/staticVariables_cropped_terra_reproj.tif'
+  here::here('SDMs/Data/staticVariables_cropped_terra_reproj.tif')
 ) #staticR
 #bathy object = staticR$bathy
 bathy <- terra::wrap(staticR$bathy) #this is required because of the way terra holds rasters in memory and how things are distributed in parallel with future_map; the bathy raster gets unwrapped within the wrapper function
@@ -428,7 +429,7 @@ plan(sequential)
 ##### BUILD FISHERIES DATA FRAMES #
 ###################################
 #load new key document to determine which sources should be used for which species
-source.key <- read.csv('sources.csv')
+source.key <- read.csv(here::here('SDMs/sources.csv'))
 source.names <- colnames(source.key)[-1] #isolate source names
 is.obs.key <- c(F, T, F, F, F, F, F, F, F, T, F, F, T, T, T, T, F, F, F) #flags which sources are observer based (ie fisheries dependent datasets)
 
@@ -468,7 +469,7 @@ args <- args[args$source == 'Clam_1993_2023', ]
 plan(multisession, workers = 8)
 checks <- future_map(
   1:nrow(args),
-  ~ save_df_wrapper(
+  ~ build_df_wrapper(
     csv_name = 'Clam_1993_2023',
     spp = args$spp[.x],
     spp_names = args$all_names[.x],
@@ -555,38 +556,19 @@ var.list <- data.frame(
   )
 )
 
-plan(multisession, workers = 8)
-checks <- future_pmap(
-  list(
-    ..1 = args$source,
-    ..2 = args$spp,
-    ..3 = args$all_names,
-    ..4 = args$is_obs
-  ),
-  ~ save_df_wrapper(
-    csv_name = ..1,
-    spp = ..2,
-    spp_names = ..3,
-    is_obs = ..4,
-    skip = F,
-    grid = "http://psl.noaa.gov/thredds/dodsC/Projects/CEFI/regional_mom6/cefi_portal/northwest_atlantic/full_domain/hindcast/monthly/regrid/r20250715/tos.nwa.full.hcast.monthly.regrid.r20250715.199301-202312.nc",
-    force_overwrite = TRUE
-  ),
-  .progress = T
-)
-plan(sequential)
-
-statics <- terra::rast('./Data/staticVariables_masked_norm_terra.tif')
+statics <- terra::rast(here::here(
+  'SDMs/Data/staticVariables_masked_norm_terra.tif'
+))
 statics <- terra::wrap(statics) #to help with parallelization
 
-feeding <- read.csv('feeding_guilds.csv')
-habitat <- read.csv('habitat_guilds.csv')
+feeding <- read.csv(here::here('SDMs/feeding_guilds.csv'))
+habitat <- read.csv(here::here('SDMs/habitat_guilds.csv'))
 
 options(future.globals.maxSize = Inf) #remove check for sharing large files so that norm is shared across workers since this is a relatively low memory intensive job otherwise
 plan(multisession, workers = 4)
 combs <- future_map(
   1:nrow(spp.list),
-  ~ prepare_dataframe_wrapper(
+  ~ merge_fisheries_env_wrapper(
     name = spp.list$Name[.x],
     short_names = var.list$Short.Name,
     release = 'r20250715',
@@ -607,21 +589,7 @@ combs <- future_map(
   .progress = T,
   .options = furrr_options(scheduling = FALSE)
 )
-#sink()
 plan(sequential)
-
-
-###quick sanity check because the results can get lost in the log - load each csv in and print range - all should be 0-1
-flist <- dir(
-  path = here::here("SDMs"),
-  pattern = 'combined_pa.csv',
-  recursive = T,
-  full.names = T
-)
-for (x in 1:length(flist)) {
-  r <- read.csv(flist[x])
-  print(range(r$pa, na.rm = T))
-}
 
 ##############################
 
@@ -630,7 +598,7 @@ for (x in 1:length(flist)) {
 ##############################
 
 statics <- terra::wrap(terra::rast(
-  './Data/staticVariables_masked_norm_terra.tif'
+  here::here('SDMs/Data/staticVariables_masked_norm_terra.tif')
 ))
 
 var.list <- data.frame(
@@ -713,12 +681,12 @@ plan(sequential)
 for (x in 1:nrow(spp.list)) {
   spp <- spp.list$Name[x]
   # Define standard paths
-  spp_dir <- file.path(here::here("SDMs"), spp)
+  spp_dir <- here::here("SDMs", spp)
 
   # Load training data
-  dfT <- read.csv(file.path(
+  dfT <- read.csv(here::here(
     spp_dir,
-    paste0('training_1993_2019_rmcorr_hindcast_r20250715_masked_global.csv')
+    'training_1993_2019_rmcorr_hindcast_r20250715_masked_global.csv'
   ))
 
   # Get covariates in dataframe
@@ -728,7 +696,7 @@ for (x in 1:nrow(spp.list)) {
   var_names <- c(d_names, s_names)
   static_variables <- terra::wrap(static_variables)
 
-  load(file.path(spp_dir, 'model_output', 'models', 'RF.rds'))
+  load(here::here(spp_dir, 'model_output', 'models', 'RF.rds'))
 
   imp <- calculate_sdm_variable_importance(
     mod = mod,
@@ -741,7 +709,7 @@ for (x in 1:nrow(spp.list)) {
     var_names = var_names
   )
 
-  save(imp, file = file.path(spp_dir, 'model_output', 'importance', 'RF.rds'))
+  save(imp, file = here::here(spp_dir, 'model_output', 'importance', 'RF.rds'))
   print(x)
 }
 #this could also easily be done in parallel with a %dopar% or something similar; RF is light and fast enough where it wasn't necessary here.
@@ -801,14 +769,13 @@ combs <- future_map(
 plan(sequential)
 
 #sdmtmb
-#runtime:
-sppnames <- spp.list$Name[c(15, 23, 32:42)]
-TMB::openmp(n = 1)
+#this shows an example of how to edit the workflow for a subset of species
+sppnames <- spp.list$Name[c(15, 23, 32:42)] #subset the list of names and use that to loop through
 plan(multisession, workers = 4)
 combs <- future_map(
   1:length(sppnames), #cod was used as a test to troubleshoot new year_range/all_years arguments, so not re-running that one
   ~ component_sdms_wrapper(
-    spp = spp.list$Name[40],
+    spp = sppnames[.x],
     model = 'sdmtmb',
     dyn_names = var.list$Short.Name,
     release = 'r20250715',
@@ -851,7 +818,7 @@ combs <- future_map(
 plan(sequential)
 
 #ENSEMBLE
-#runtime:
+#runtime: very fast - honestly fast enough to run in sequence with a for loop
 plan(multisession, workers = 8)
 combs <- future_map(
   1:length(spp.list$Name),
@@ -873,34 +840,100 @@ combs <- future_map(
 )
 plan(sequential)
 
-#run on the "side" in sequence as models finish up remotely
-sppnames <- spp.list$Name[c(15, 23, 26:39)]
-for (x in 1:length(sppnames)) {
-  ensemble_sdms_wrapper(
-    spp = sppnames[x],
-    dyn_names = var.list$Short.Name,
-    release = 'r20250715',
-    spatial_temporal = FALSE,
-    mask_bathy = T,
-    rm_corr = T,
-    static_variables = statics,
-    training_years = c(1993, 2019),
-    test_years = c(2020, 2023),
-    skip = F
-  )
-}
+#combine statistics for model reports/reference
+#suffixes to help locate correct data
+suffix <- if (spatial_temporal) "" else "_global"
+bathy_suffix <- if (mask_bathy) "masked" else ""
+corr_suffix <- if (rm_corr) "rmcorr" else ""
 
-#evalulate ensemble and combine statistics for model reports
-make_evaluation_csv(
-  spp_list = spp.list[-42, ],
-  training_years = c(1993, 2019),
-  pa_col = 'pa',
-  release = 'r20250715',
-  spatial_temporal = FALSE,
-  mask_bathy = T,
-  rm_corr = T,
-  add_data = F,
-  additional_data = NULL
+#subset spp_list to serve as base for csv
+sppEval <- spp_list[,
+  colnames(spp_list) %in%
+    c('Common.Name', 'Managing.Body', 'Feeding.Guild', 'Habitat.Guild')
+]
+
+#create null object
+sEval <- NULL
+
+component_models <- c('brt', 'gam', 'maxent', 'sdmtmb')
+#pull existing metrics calculated and saved in workflow
+for (x in 1:nrow(spp_list)) {
+  #load in data frame to get the number of presences/absences
+  training_name <- here::here(
+    'SDMs',
+    spp_list$Name[x],
+    'training_1993_2019_rmcorr_hindcast_r20250715_masked_global.csv',
+  )
+
+  dfT <- utils::read.csv(file.path(training_name))
+
+  n.pres <- length(which(dfT[, 'pa'] == 1))
+  n.abs <- length(which(dfT[, 'pa'] == 0))
+
+  #pull in other model AUCs **need to check order of these **
+  #load in evaluation metrics
+  evalFlist <- dir(
+    here::here('SDMs', spp_list$Name[x], 'model_output', 'eval_metrics'),
+    pattern = '.rds',
+    full.names = T
+  )
+
+  #subset list to desired models
+  evalFlist <- evalFlist[grepl(
+    paste(toupper(c('ensemble', component_models)), collapse = "|"),
+    evalFlist
+  )]
+
+  #reorder evalFlist to put ensemble last
+  evalFlist <- evalFlist[c(1, 3:(length(component_models) + 1), 2)]
+
+  eval <- vector(length = length(evalFlist))
+  for (y in 1:length(evalFlist)) {
+    if (!is.na(evalFlist[y])) {
+      ev <- readRDS(evalFlist[y])
+      eval[y] <- ev
+    } else {
+      eval[y] <- NA
+    }
+  } #eval is a vector of the component model + ensemble AUCs
+
+  weights <- readRDS(here::here(
+    'SDMs',
+    spp_list$Name[x],
+    'model_output',
+    'ensemble_weights.rds'
+  )) #weights
+
+  if (length(weights) < length(component_models)) {
+    weights <- c(weights, NA) #if weights only has 4 models, append an NA
+  }
+
+  #put it all together and add names
+  eval <- c(n.pres, n.abs, eval, weights)
+  names(eval) <- c(
+    'N.PRESENCE',
+    'N.ABSENCE',
+    'BRT.AUC',
+    'GAM.AUC',
+    "MAXENT.AUC",
+    'SDMTMB.AUC',
+    'ENS.AUC',
+    'BRT.WT',
+    'GAM.WT',
+    "MAXENT.WT",
+    'SDMTMB.WT'
+  )
+
+  #add to sEval
+  sEval <- rbind(sEval, eval)
+} #end x
+
+sppEval <- cbind(sppEval, sEval)
+
+utils::write.csv(
+  sppEval,
+  file = 'species_evaluation_metrics.csv',
+  row.names = F
 )
 
 ##############################
@@ -910,11 +943,15 @@ make_evaluation_csv(
 ##############################
 
 #get bathymetry for plotting
-statics <- terra::rast('./Data/staticVariables_cropped_terra_reproj.tif')
+statics <- terra::rast(here::here(
+  'SDMs/Data/staticVariables_cropped_terra_reproj.tif'
+))
 bathy <- statics$bathy
 
 #get coastline for plotting
-land <- terra::vect('../shpfiles/gshhg-shp-2.3.7/GSHHS_shp/i/GSHHS_i_L1.shp')
+land <- terra::vect(here::here(
+  'shpfiles/gshhg-shp-2.3.7/GSHHS_shp/i/GSHHS_i_L1.shp'
+))
 landNE <- terra::crop(land, bathy)
 
 
@@ -979,111 +1016,6 @@ for (x in 1:nrow(spp.list)) {
   print(x)
 }
 
-##gifs - same as above, if desired, they can be integrated into the plotting function
-library(gifski)
-#contemporary 93-2019
-for (x in 37:nrow(spp.list)) {
-  load(paste0(
-    '/home/kgallagher/ClimateVulnerabilityAssessment2.0/SDMs/',
-    spp.list$Name[x],
-    '/output_rasters/ENSEMBLE_1993_2019.RData'
-  )) #abund
-
-  abund <- stack(abund)
-  abund <- replace(abund, abs(bathyR) > 1000, NA)
-
-  save_gif(
-    expr = for (y in 1:nlayers(abund)) {
-      plot(
-        raster::subset(abund, y),
-        zlim = c(0, 1),
-        col = cmocean('matter')(64),
-        legend = F
-      )
-      plot(coastCropped['id'], col = 'grey', add = T)
-      legend('topleft', bty = 'n', legend = names(abund)[y], cex = 2)
-      image.plot(
-        matrix(seq(0, 1, by = 0.1), 11, 11),
-        legend.only = T,
-        horizontal = T,
-        legend.shrink = 0.7,
-        smallplot = c(0.4, 0.8, 0.15, 0.20),
-        legend.args = list(
-          text = 'Probability of Occurance',
-          cex = 1.25,
-          side = 3,
-          line = 0.1
-        ),
-        axis.args = list(cex.axis = 1, mgp = c(3, 0.5, 0)),
-        col = cmocean('matter')(64)
-      )
-    },
-    width = 720,
-    height = 720,
-    delay = 0.5,
-    loop = T,
-    progress = T,
-    gif_file = paste0(
-      file.path(here::here("SDMs"), spp.list$Name[x], 'figures'),
-      '/mean_SDM_1993_2019.gif'
-    )
-  )
-
-  print(x)
-}
-
-#2025-2035
-for (x in 37:nrow(spp.list)) {
-  load(paste0(
-    '/home/kgallagher/ClimateVulnerabilityAssessment2.0/SDMs/',
-    spp.list$Name[x],
-    '/output_rasters/ENSEMBLE_2025_2034.RData'
-  )) #abund
-
-  abund <- stack(abund)
-  abund <- replace(abund, abs(bathyR) > 1000, NA)
-
-  save_gif(
-    expr = for (y in 1:nlayers(abund)) {
-      plot(
-        raster::subset(abund, y),
-        zlim = c(0, 1),
-        col = cmocean('matter')(64),
-        legend = F
-      )
-      plot(coastCropped['id'], col = 'grey', add = T)
-      legend('topleft', bty = 'n', legend = names(abund)[y], cex = 2)
-      image.plot(
-        matrix(seq(0, 1, by = 0.1), 11, 11),
-        legend.only = T,
-        horizontal = T,
-        legend.shrink = 0.7,
-        smallplot = c(0.4, 0.8, 0.15, 0.20),
-        legend.args = list(
-          text = 'Probability of Occurance',
-          cex = 1.25,
-          side = 3,
-          line = 0.1
-        ),
-        axis.args = list(cex.axis = 1, mgp = c(3, 0.5, 0)),
-        col = cmocean('matter')(64)
-      )
-    },
-    width = 720,
-    height = 720,
-    delay = 0.5,
-    loop = T,
-    progress = T,
-    gif_file = paste0(
-      file.path(here::here("SDMs"), spp.list$Name[x], 'figures'),
-      '/mean_SDM_2025_2034.gif'
-    )
-  )
-
-  print(x)
-}
-
-
 ##############################
 
 ##############################
@@ -1095,9 +1027,9 @@ library(tinytex)
 #can happen if container needs a reboot
 
 ### load in metrics, feeding and habitat guilds
-metrics <- read.csv('species_evaluation_metrics.csv')
-feeding <- read.csv('feeding_guilds.csv')
-habitat <- read.csv('habitat_guilds.csv')
+metrics <- read.csv(here::here('SDMs/species_evaluation_metrics.csv'))
+feeding <- read.csv(here::here('SDMs/feeding_guilds.csv'))
+habitat <- read.csv(here::here('SDMs/habitat_guilds.csv'))
 
 ### set up variable dataframe
 varDF <- data.frame(
@@ -1188,21 +1120,102 @@ sourceDF <- data.frame(
 )
 
 #load in source key
-sources <- read.csv('sources.csv')
+sources <- read.csv(here::here('SDMs/sources.csv'))
 
-#plots are made above - this just pulls them in and renders the report (original function also handled plotting)
-make_sdm_reports(
-  species_list = spp.list[-42, ],
-  release = 'r20250715',
-  model_metrics = metrics,
-  sources = sources,
-  source_key = sourceDF,
-  feeding_key = feeding,
-  habitat_key = habitat,
-  variable_key = varDF,
-  template = '~/ClimateVulnerabilityAssessment2.0/workflows/READ-EDAB-CVA2.0-Workflows/workflows/SDM_report_template.qmd',
-  report_path = 'Reports'
-)
+#make reports for each species
+for (i in 1:nrow(spp.list)) {
+  # Extract the current row as a list
+  row <- spp.list[i, ]
+
+  message(paste("Currently rendering:", row$Common.Name))
+
+  # Clean species name for file paths (e.g., "Blue Whale" -> "Blue_Whale")
+  clean_name <- row$Name
+
+  # Define standard paths
+  spp_dir <- here::here('SDMs', clean_name)
+
+  #match to metrics
+  mrow <- metrics[which(metrics$Common.Name == row$Common.Name), ]
+
+  ##get list of variables from guilds
+  fList <- feeding[, which(names(feeding) == row$Feeding.Guild)]
+  fTab <- varDF[varDF$Short.Name %in% fList, ]
+  hList <- habitat[, which(names(habitat) == row$Habitat.Guild)]
+  hTab <- varDF[varDF$Short.Name %in% hList, ]
+
+  #match to sources
+  srow <- sources[which(sources$Common.Name == row$Common.Name), ] #isolate T/F in appropriate row
+  srow <- unlist(as.vector(srow[-1]))
+  snames <- colnames(sources)[-1][srow] #isolate column names
+  sTab <- sourceDF[sourceDF$Short.Name %in% snames, 1] #should be full names of sources
+
+  #pull raw weights instead of weights figure
+  mm <- mrow[, grepl('.WT', colnames(metrics))]
+  mm <- round(mm, digits = 3)
+  mm <- replace(mm, is.na(mm), "Model Did\nNot Converge")
+  names(mm) <- gsub('.WT', '', names(mm))
+
+  # 3. Render the report
+  quarto::quarto_render(
+    input = here::here(
+      'workflows/READ-EDAB-CVA2.0-Workflows/workflows/SDM_report_template.qmd'
+    ),
+    output_file = paste0("SDM_Report_", clean_name, ".pdf"),
+    execute_params = list(
+      species_name = row$Common.Name,
+      fGuild = row$Feeding.Guild,
+      hGuild = row$Habitat.Guild,
+      fTab = as.data.frame(fTab),
+      hTab = as.data.frame(hTab),
+      sTab = sTab,
+      mTab = mm,
+      n_pres = mrow$N.PRESENCE,
+      n_abs = mrow$N.ABSENCE,
+      # Assuming your PDFs follow a naming convention:
+      imp_plot_pdf = here::here(
+        spp_dir,
+        'figures/variable_importance_radars_r20250715.pdf')
+      ),
+      results_pdf = here::here(
+        spp_dir,
+        'figures/mean_SDM_monthly_ENSEMBLE_hindcast_r20250715.pdf'),
+      results_decade1_pdf = here::here(
+        spp_dir,
+        'figures/mean_SDM_annual_1993_2002_ENSEMBLE_hindcast_r20250715.pdf'),
+      results_decade2_pdf = here::here(
+        spp_dir,
+        'figures/mean_SDM_annual_2003_2012_ENSEMBLE_hindcast_r20250715.pdf'),
+      results_decade3_pdf = here::here(
+        spp_dir,
+        'figures/mean_SDM_annual_2013_2023_ENSEMBLE_hindcast_r20250715.pdf'),
+      resid_hist = here::here(
+        spp_dir,
+        'figures/hist_residuals_ENSEMBLE_hindcast_r20250715.pdf'),
+      resid_map = here::here(
+        spp_dir,
+        'figures/mean_residuals_ENSEMBLE_hindcast_r20250715.pdf')
+    )
+
+  #move to final folder
+  # Determine where Quarto actually saved the file
+  rendered_file <- here::here(
+    dirname(template),
+    paste0("SDM_Report_", clean_name, ".pdf")
+  )
+
+  # Define your intended destination
+  final_destination <- here::here(
+    'SDMs/Reports',
+    paste0("SDM_Report_", clean_name, ".pdf")
+  )
+
+  # Move to final folder
+  file.rename(
+    from = rendered_file,
+    to = final_destination
+  )
+} #end i
 
 
 ##############################
@@ -1216,13 +1229,13 @@ make_sdm_reports(
 
 #create combined data.frame
 flist <- dir(
-  './ConfidenceScores/Preliminary/submitted_csvs',
+  here::here('SDMs/ConfidenceScores/Preliminary/submitted_csvs'),
   pattern = 'NECVA2.0_Model_Confidence',
   full.names = T
 )
 
 template <- read.csv(
-  './ConfidenceScores/Preliminary/submitted_csvs/TEMPLATE.csv',
+  here::here('SDMs/ConfidenceScores/Preliminary/submitted_csvs/TEMPLATE.csv'),
   skip = 2
 )
 template <- template[, 1:3]
@@ -1254,7 +1267,7 @@ modConf$Score <- as.numeric(modConf$Score)
 
 write.csv(
   modConf,
-  file = './ConfidenceScores/Preliminary/raw_combined_scores.csv'
+  file = here::here('SDMs/ConfidenceScores/Preliminary/raw_combined_scores.csv')
 ) #save for prosperity (the above should be quick but just in case)
 
 #run model.confidence - similar to sensitivity score workflows with lapply
@@ -1262,13 +1275,18 @@ species.data.list <- split(modConf, modConf$Species)
 species.conf <- lapply(species.data.list, calculate_model_confidence)
 speciesMC <- do.call(rbind, species.conf)
 speciesMC$Species <- rownames(speciesMC)
-write.csv(speciesMC, file = './ConfidenceScores/Preliminary/mean_sd_scores.csv')
+write.csv(
+  speciesMC,
+  file = here::here('SDMs/ConfidenceScores/Preliminary/mean_sd_scores.csv')
+)
 
 #speciesMC <- speciesMC[-which(is.nan(speciesMC$meanConfidence)),]
 
 #make histograms
 pdf(
-  file = './ConfidenceScores/Preliminary/preliminary_histograms2.pdf',
+  file = here::here(
+    'SDMs/ConfidenceScores/Preliminary/preliminary_histograms.pdf'
+  ),
   height = 11,
   width = 8
 )
@@ -1308,7 +1326,10 @@ for (x in 1:nrow(speciesMC)) {
   spDF <- species.data.list[[x]]
 
   png(
-    file = paste0('./ConfidenceScores/Preliminary/histograms/', sp, '.png'),
+    file = here::here(
+      'SDMs/ConfidenceScores/Preliminary/histograms',
+      paste0(sp, '.png')
+    ),
     height = 6,
     width = 6,
     units = 'in',
@@ -1333,13 +1354,13 @@ for (x in 1:nrow(speciesMC)) {
 
 #create combined data.frame
 flist <- dir(
-  './ConfidenceScores/Final/submitted_csvs',
+  here::here('SDMs/ConfidenceScores/Final/submitted_csvs'),
   pattern = 'NECVA2.0_Model_Confidence',
   full.names = T
 )
 
 template <- read.csv(
-  './ConfidenceScores/Final/submitted_csvs/TEMPLATE.csv',
+  here::here('SDMs/ConfidenceScores/Final/submitted_csvs/TEMPLATE.csv'),
   skip = 2
 )
 template <- template[, 1:3]
@@ -1371,7 +1392,7 @@ modConf$Score <- as.numeric(modConf$Score)
 
 write.csv(
   modConf,
-  file = './ConfidenceScores/Final/raw_combined_scores.csv'
+  file = here::here('SDMs/ConfidenceScores/Final/raw_combined_scores.csv')
 ) #save for prosperity (the above should be quick but just in case)
 
 #check for missing scores - all should be 5 if everyone participated (they didn't)
@@ -1382,13 +1403,16 @@ species.data.list <- split(modConf, modConf$Species)
 species.conf <- lapply(species.data.list, calculate_model_confidence)
 speciesMC <- do.call(rbind, species.conf)
 speciesMC$Species <- rownames(speciesMC)
-write.csv(speciesMC, file = './ConfidenceScores/Final/mean_sd_scores.csv')
+write.csv(
+  speciesMC,
+  file = here::here('SDMs/ConfidenceScores/Final/mean_sd_scores.csv')
+)
 
 #speciesMC <- speciesMC[-which(is.nan(speciesMC$meanConfidence)),]
 
 #make histograms
 pdf(
-  file = './ConfidenceScores/Final/preliminary_histograms2.pdf',
+  file = here::here('SDMs/ConfidenceScores/Final/preliminary_histograms.pdf'),
   height = 11,
   width = 8
 )
@@ -1428,7 +1452,10 @@ for (x in 1:nrow(speciesMC)) {
   spDF <- species.data.list[[x]]
 
   png(
-    file = paste0('./ConfidenceScores/Final/histograms/', sp, '.png'),
+    file = here::here(
+      'SDMs/ConfidenceScores/Final/histograms',
+      paste0(sp, '.png')
+    ),
     height = 6,
     width = 6,
     units = 'in',
